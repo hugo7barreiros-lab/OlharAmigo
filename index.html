@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Olhar Amigo — Assistente de Rotinas, Autonomia e Visão</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="child">
+  <!-- Cabeçalho Principal -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polygon points="16 8 14 14 8 16 10 10 16 8"></polygon>
+        </svg>
+      </div>
+      <div>
+        <h1>Olhar Amigo</h1>
+        <p class="subtitle">Organização, compreensão e autonomia no dia a dia</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <!-- Seletor de Perfil -->
+      <div class="profile-switcher" role="group" aria-label="Selecionar perfil de utilizador">
+        <button id="profile-child-btn" class="profile-btn active" type="button" data-profile="child">
+          <span class="profile-avatar" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="18" cy="18" r="18" fill="#D6EDE8"/>
+              <g class="avatar-head">
+                <path d="M8 34C9 27.5 13 24.5 18 24.5C23 24.5 27 27.5 28 34" fill="#1E8A7E"/>
+                <path d="M12 13C12 8.8 14.7 6.5 18 6.5C21.3 6.5 24 8.8 24 13C24 11 22 9.5 18 9.5C14 9.5 12 11 12 13Z" fill="#7A4E32"/>
+                <circle cx="18" cy="15.5" r="6.5" fill="#F9C9A7"/>
+                <path d="M11.5 14C12 9.5 15 7 18.5 7C22 7 24.5 9.5 24.5 14C23.2 11.8 21 11 18 11C15 11 12.8 11.8 11.5 14Z" fill="#7A4E32"/>
+                <g class="avatar-eyes">
+                  <circle cx="15.6" cy="15.5" r="1.05" fill="#2A201B"/>
+                  <circle cx="20.4" cy="15.5" r="1.05" fill="#2A201B"/>
+                </g>
+                <circle cx="13.8" cy="17.2" r="1.1" fill="#F39B83" opacity="0.55"/>
+                <circle cx="22.2" cy="17.2" r="1.1" fill="#F39B83" opacity="0.55"/>
+                <path d="M16 18.5C16.8 19.6 19.2 19.6 20 18.5" stroke="#8F4B35" stroke-width="1.2" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </span>
+          <span>Criança (Escolar)</span>
+        </button>
+        <button id="profile-adult-btn" class="profile-btn" type="button" data-profile="adult">
+          <span class="profile-avatar" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="18" cy="18" r="18" fill="#DCE5F7"/>
+              <g class="avatar-head">
+                <path d="M7 34C8.2 26.8 12.5 24 18 24C23.5 24 27.8 26.8 29 34" fill="#3B5B8C"/>
+                <path d="M11.2 14.5C11.2 9.2 14.2 6 18 6C21.8 6 24.8 9.2 24.8 14.5" stroke="#243E78" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="18" cy="15.5" r="6.2" fill="#F5C4A2"/>
+                <path d="M12 13.5C12.5 9.2 15.2 7.5 18 7.5C21.2 7.5 23.6 9.5 24 13.5C22.2 11.4 20 10.6 17.5 10.8C15 11 13.2 11.8 12 13.5Z" fill="#3E322C"/>
+                <rect x="10.2" y="13.5" width="2.3" height="4.8" rx="1.15" fill="#243E78"/>
+                <rect x="23.5" y="13.5" width="2.3" height="4.8" rx="1.15" fill="#243E78"/>
+                <g class="avatar-eyes">
+                  <circle cx="15.7" cy="15.6" r="1" fill="#231F20"/>
+                  <circle cx="20.3" cy="15.6" r="1" fill="#231F20"/>
+                </g>
+                <path d="M16.2 18.6C17 19.3 19 19.3 19.8 18.6" stroke="#8C4E3A" stroke-width="1.2" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </span>
+          <span>Jovem Adulto</span>
+        </button>
+      </div>
+
+      <!-- Controlos Sensoriais (Som, Voz e API) -->
+      <div class="sensory-controls">
+        <button id="toggle-sound-btn" class="icon-toggle active" type="button" aria-pressed="true" title="Ligar ou desligar efeito sonoro suave ao detetar objetos">
+          🔔 Som Suave: ON
+        </button>
+        <button id="toggle-voice-btn" class="icon-toggle" type="button" aria-pressed="false" title="Ler respostas do chatbot em voz alta">
+          🗣️ Voz: OFF
+        </button>
+        <button id="open-settings-btn" class="icon-toggle" type="button" title="Configurar chave OpenRouter e modelos">
+          ⚙️ API & Modelos
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Grelha Principal -->
+  <main class="main-layout">
+    <!-- Coluna Esquerda: 2 Cartões (Visão Computacional + Missão Atual) -->
+    <div class="left-column">
+      <!-- Cartão 1: Olhar Visual (Tutorial S5) -->
+      <section class="panel vision-panel" aria-label="Painel de Visão Computacional">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <div class="panel-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </div>
+            <div>
+              <h2>Olhar Visual (Câmara e Objetos)</h2>
+              <p class="panel-hint">Deteção local de objetos e descrição de cena com IA</p>
+            </div>
+          </div>
+          <span id="model-status" class="status-badge loading">A carregar modelo COCO-SSD...</span>
+        </div>
+
+        <!-- Área da Câmara / Imagem + Canvas de Deteção -->
+        <div class="vision-stage" id="vision-stage">
+          <video id="webcam" autoplay playsinline muted class="hidden"></video>
+          <img id="uploaded-image" alt="Imagem carregada para análise" class="hidden" />
+          <canvas id="detection-canvas"></canvas>
+
+          <div id="vision-placeholder" class="vision-placeholder">
+            <div class="placeholder-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                <circle cx="12" cy="13" r="3"></circle>
+              </svg>
+            </div>
+            <p><strong>Câmara em repouso</strong></p>
+            <p>Ativa a câmara ou carrega uma fotografia do teu computador para identificar objetos passo a passo.</p>
+          </div>
+        </div>
+
+        <!-- Controlos de Visão -->
+        <div class="vision-actions">
+          <button id="start-cam-btn" class="btn btn-soft" type="button">
+            📷 Ativar Câmara
+          </button>
+          <button id="stop-cam-btn" class="btn btn-soft hidden" type="button">
+            ⏹️ Parar Câmara
+          </button>
+
+          <label class="btn btn-outline file-label" for="image-upload">
+            🖼️ Carregar Imagem
+          </label>
+          <input id="image-upload" type="file" accept="image/*" class="sr-only" />
+
+          <button id="describe-scene-btn" class="btn btn-primary" type="button">
+            ✨ Descrever Cena com IA
+          </button>
+        </div>
+
+        <!-- Filtro de Confiança (>50%) e Legenda de Cores (Refinamentos S5) -->
+        <div class="vision-meta">
+          <div class="confidence-control">
+            <label for="confidence-slider">
+              Filtro de confiança mínima: <strong id="confidence-value">50%</strong>
+            </label>
+            <input id="confidence-slider" type="range" min="50" max="90" step="5" value="50" />
+          </div>
+
+          <div class="color-legend" aria-label="Legenda de cores por tipo de objeto">
+            <span class="legend-item"><i class="dot" style="background:#2D6A6A"></i>Escola</span>
+            <span class="legend-item"><i class="dot" style="background:#B4690E"></i>Alimentação</span>
+            <span class="legend-item"><i class="dot" style="background:#3B5B8C"></i>Tecnologia</span>
+            <span class="legend-item"><i class="dot" style="background:#4E6E58"></i>Espaço</span>
+          </div>
+        </div>
+
+        <!-- Objetos Detetados Agora -->
+        <div class="detected-box">
+          <span class="detected-title">Objetos detetados (&gt;50%):</span>
+          <div id="detected-tags" class="detected-tags">
+            <span class="tag-empty">Nenhum objeto detetado ainda</span>
+          </div>
+        </div>
+
+        <!-- Caixa de Descrição da Cena (S5 Passo 8.2) -->
+        <div id="scene-description-card" class="scene-description-card hidden">
+          <div class="scene-card-header">
+            <strong>✨ Descrição da Cena (Visão IA)</strong>
+            <span id="scene-timestamp" class="scene-time"></span>
+          </div>
+          <p id="scene-description-text"></p>
+        </div>
+      </section>
+
+      <!-- Cartão 2: Missão Atual (Checklist Visual) -->
+      <section class="panel missions-card" aria-label="Missão Atual">
+        <div class="missions-header">
+          <div class="panel-title-group">
+            <div class="panel-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+            </div>
+            <div>
+              <h2>Missão Atual (Checklist Visual)</h2>
+              <p id="mission-description" class="panel-hint"></p>
+            </div>
+          </div>
+
+          <div class="mission-actions">
+            <span id="mission-progress-pill" class="progress-pill">0 / 3 passos</span>
+            <button id="reset-mission-btn" class="btn btn-outline btn-sm" type="button">↻ Reiniciar missão</button>
+          </div>
+        </div>
+
+        <div class="mission-toolbar">
+          <select id="mission-select" class="mission-select" aria-label="Escolher missão visual"></select>
+          <div class="progress-track" aria-hidden="true">
+            <div id="mission-progress-bar" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <ul id="mission-checklist" class="mission-checklist"></ul>
+
+        <p id="mission-complete-banner" class="mission-complete hidden">
+          🎉 Missão concluída! Todos os objetos foram encontrados com clareza.
+        </p>
+      </section>
+    </div>
+
+    <!-- Coluna Direita: Chatbot (Tutorial S4) -->
+    <section class="panel chat-panel" aria-label="Chatbot Olhar Amigo">
+      <div class="panel-header chat-header">
+        <div class="panel-title-group">
+          <div class="panel-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </div>
+          <div>
+            <h2>Conversa com o Olhar Amigo</h2>
+            <p class="panel-hint" id="chat-profile-hint">Modo Criança: linguagem simples e passos curtos</p>
+          </div>
+        </div>
+
+        <button id="clear-chat-btn" class="btn-link" type="button">Limpar</button>
+      </div>
+
+      <!-- Barra de Alternância Modo Intents vs Modo LLM (Tutorial S4 Passo 6.4) -->
+      <div class="mode-bar">
+        <button id="mode-toggle-btn" class="mode-toggle intents" type="button" title="Alternar entre Modo Intents (respostas fixas) e Modo IA (OpenRouter)">
+          <span class="mode-dot"></span>
+          <span id="mode-label">⚡ Modo Intents (Fixo)</span>
+        </button>
+        <button id="open-calm-btn" class="btn-calm-mini" type="button" title="Abrir exercício visual de respiração 4-4-4">
+          🌿 Pausa Calma 4-4-4
+        </button>
+      </div>
+
+      <!-- Cartão de Perfil Ativo (inspirado no Stitch) -->
+      <div id="active-profile-card" class="active-profile-card">
+        <div id="profile-illustration" class="profile-illustration" aria-hidden="true"></div>
+        <div class="profile-card-copy">
+          <strong id="profile-card-title">Modo Criança Ativo</strong>
+          <p id="profile-card-desc">Passos simples e claros para organizar a mochila e a secretária com tranquilidade.</p>
+        </div>
+      </div>
+
+      <!-- Widget Opcional de Respiração Guiada 4-4-4 -->
+      <div id="calm-breathing-card" class="calm-breathing-card hidden">
+        <div class="calm-visual">
+          <div id="breath-circle" class="breath-circle">Respira</div>
+        </div>
+        <div class="calm-copy">
+          <strong id="breath-phase">Pausa Sensorial 4-4-4</strong>
+          <p id="breath-instruction">Acompanha o círculo devagar: inspira (4s), segura (4s), expira (4s).</p>
+        </div>
+        <button id="close-calm-btn" class="btn btn-outline btn-sm" type="button">Fechar</button>
+      </div>
+
+      <!-- Botões Rápidos de Acessibilidade -->
+      <div class="quick-prompts" aria-label="Atalhos rápidos de conversa">
+        <button class="quick-chip" type="button" data-prompt="Como preparo a mochila?">🎒 Preparar mochila</button>
+        <button class="quick-chip" type="button" data-prompt="Ajuda-me a arrumar a secretária">📚 Arrumar secretária</button>
+        <button class="quick-chip" type="button" data-prompt="Como faço um lanche e saio de casa?">🥣 Lanche e saída</button>
+        <button class="quick-chip" type="button" data-prompt="Estou nervoso e preciso de calma">🌿 Preciso de calma</button>
+        <button class="quick-chip" type="button" data-action="describe">👁️ O que vê a câmara?</button>
+      </div>
+
+      <!-- Área da Conversa -->
+      <div class="chat-surface">
+        <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+        <!-- Indicador "a escrever..." animado (Tutorial S4 Passo 7) -->
+        <div id="typing-indicator" class="typing-indicator hidden" aria-live="polite">
+          <span class="typing-avatar">🧭</span>
+          <span class="typing-text">Olhar Amigo a escrever</span>
+          <span class="typing-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Barra de Envio (Clique e Enter) -->
+      <div class="chat-input-area">
+        <input
+          id="chat-input"
+          type="text"
+          placeholder="Escreve aqui a tua dúvida ou pede um passo a passo..."
+          autocomplete="off"
+          aria-label="Mensagem para o Olhar Amigo"
+        />
+        <button id="send-btn" class="btn-send" type="button" aria-label="Enviar mensagem" title="Enviar mensagem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de Consentimento RGPD para Webcam (Tutorial S5 - Refinamento) -->
+  <div id="rgpd-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rgpd-title">
+    <div class="modal-card">
+      <h3 id="rgpd-title">🔒 Consentimento de Privacidade (RGPD) — Câmara</h3>
+      <p>
+        Antes de ativar a câmara, confirma como os teus dados são tratados:
+      </p>
+      <ul class="rgpd-list">
+        <li>A deteção de objetos (<strong>COCO-SSD</strong>) acontece <strong>100% no teu computador</strong>, dentro do navegador.</li>
+        <li>Nenhuma gravação de vídeo é guardada ou enviada continuamente.</li>
+        <li>Apenas quando clicares em <strong>"Descrever Cena com IA"</strong> é que uma fotografia momentânea é enviada à API OpenRouter para gerar a explicação.</li>
+      </ul>
+      <div class="modal-actions">
+        <button id="rgpd-cancel-btn" class="btn btn-outline" type="button">Cancelar</button>
+        <button id="rgpd-accept-btn" class="btn btn-primary" type="button">Aceitar e Ativar Câmara</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Configurações OpenRouter API & Modelos -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <h3 id="settings-title">⚙️ Configurações OpenRouter (IA & Visão)</h3>
+      <p class="modal-subtitle">
+        Podes guardar a chave diretamente no ficheiro <code>config.js</code> ou colá-la aqui para esta sessão.
+      </p>
+
+      <div class="form-field">
+        <label for="api-key-input">Chave API OpenRouter (<code>sk-or-v1-...</code>)</label>
+        <input id="api-key-input" type="password" placeholder="Cola aqui a tua API Key da OpenRouter" />
+      </div>
+
+      <div class="form-field">
+        <label for="model-select">Modelo de Texto e Visão (OpenRouter)</label>
+        <select id="model-select"></select>
+      </div>
+
+      <div class="modal-actions">
+        <button id="settings-close-btn" class="btn btn-outline" type="button">Fechar</button>
+        <button id="settings-save-btn" class="btn btn-primary" type="button">Guardar Configurações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bibliotecas TensorFlow.js + COCO-SSD (Tutorial S5 Passo 2) -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+
+  <!-- Módulos do Projeto -->
+  <script src="config.js"></script>
+  <script src="config.local.js"></script>
+  <script src="intents.js"></script>
+  <script src="vision.js"></script>
+  <script src="chatbot.js"></script>
+</body>
+</html>
