@@ -16,14 +16,17 @@
   const ctx = canvasEl.getContext("2d");
   const placeholderEl = document.getElementById("vision-placeholder");
   const modelStatusEl = document.getElementById("model-status");
+  const visionPanelIconEl = document.getElementById("vision-panel-icon");
 
   const startCamBtn = document.getElementById("start-cam-btn");
   const stopCamBtn = document.getElementById("stop-cam-btn");
   const imageUploadInput = document.getElementById("image-upload");
   const describeSceneBtn = document.getElementById("describe-scene-btn");
+  const resetVisionBtn = document.getElementById("reset-vision-btn");
 
   const confidenceSlider = document.getElementById("confidence-slider");
   const confidenceValueEl = document.getElementById("confidence-value");
+  const detectedThresholdLabelEl = document.getElementById("detected-threshold-label");
   const detectedTagsEl = document.getElementById("detected-tags");
 
   const sceneCardEl = document.getElementById("scene-description-card");
@@ -69,8 +72,8 @@
     return data.categoryColors[category] || data.categoryColors.outro;
   }
 
-  /* ---------- Efeito Sonoro Suave (Web Audio API) ---------- */
-  function playGentleChime() {
+  /* ---------- Efeito Sonoro Suave tipo Harpa (Web Audio API) ---------- */
+  function playGentleChime(isMissionComplete = false) {
     if (!window.OlharAmigoBridge || !window.OlharAmigoBridge.isSoundEnabled()) {
       return;
     }
@@ -84,21 +87,28 @@
       }
 
       const now = audioCtx.currentTime;
-      const notes = [523.25, 659.25]; // Dó5 -> Mi5 suave
+      // Arpejo calmo de harpa (~1.5s por objeto, ~1.9s ao completar a missão)
+      const notes = isMissionComplete
+        ? [392.0, 493.88, 587.33, 783.99] // Sol4 -> Si4 -> Ré5 -> Sol5
+        : [392.0, 493.88, 587.33];        // Sol4 -> Si4 -> Ré5
+
       notes.forEach((freq, idx) => {
+        const startTime = now + idx * 0.22;
+        const duration = idx === notes.length - 1 ? 1.15 : 0.95;
+
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+        osc.frequency.setValueAtTime(freq, startTime);
 
-        gain.gain.setValueAtTime(0.001, now + idx * 0.12);
-        gain.gain.linearRampToValueAtTime(0.07, now + idx * 0.12 + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.35);
+        gain.gain.setValueAtTime(0.0001, startTime);
+        gain.gain.linearRampToValueAtTime(0.055, startTime + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
 
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.start(now + idx * 0.12);
-        osc.stop(now + idx * 0.12 + 0.38);
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.05);
       });
     } catch (err) {
       console.warn("Não foi possível reproduzir o som suave:", err);
@@ -121,15 +131,20 @@
   }
 
   /* ---------- Gestão das Missões Visuais ---------- */
-  function populateMissions() {
+  function populateMissions(profile = "child") {
+    const filteredMissions = data.missions.filter((m) => m.profile === profile);
     missionSelectEl.innerHTML = "";
-    data.missions.forEach((mission) => {
+
+    filteredMissions.forEach((mission) => {
       const opt = document.createElement("option");
       opt.value = mission.id;
       opt.textContent = mission.title;
       missionSelectEl.appendChild(opt);
     });
-    selectMission(activeMissionId);
+
+    if (filteredMissions.length > 0) {
+      selectMission(filteredMissions[0].id);
+    }
   }
 
   function selectMission(missionId) {
@@ -140,10 +155,117 @@
   }
 
   function selectMissionForProfile(profile) {
-    const match = data.missions.find((m) => m.profile === profile);
-    if (match) {
-      selectMission(match.id);
-    }
+    populateMissions(profile);
+  }
+
+  function getMissionItemIcon(itemId) {
+    const icons = {
+      toothbrush: `
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="9" fill="#E3F2F5"/>
+          <g class="picto-sway">
+            <rect x="6" y="21" width="24" height="4" rx="2" transform="rotate(-18 6 21)" fill="#2A7B88"/>
+            <rect x="21" y="12.5" width="7.5" height="4.5" rx="1" transform="rotate(-18 21 12.5)" fill="#FFFFFF"/>
+            <path d="M21.5 13C23 11 26.5 10.5 27.5 12" stroke="#5CC3B6" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+          <circle class="picto-bubble" cx="19" cy="9.5" r="1.7" fill="#7FD1E0"/>
+          <circle class="picto-bubble delay" cx="25" cy="7.5" r="1.3" fill="#9AE0EC"/>
+        </svg>`,
+      cup: `
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="9" fill="#E5F1FA"/>
+          <path d="M10.5 9H25.5L23.5 28H12.5L10.5 9Z" fill="#FFFFFF" stroke="#4D88B8" stroke-width="1.8" stroke-linejoin="round"/>
+          <path class="picto-wave" d="M11.8 18C14 16.8 16.5 19.2 18.5 18C20.5 16.8 22.8 18.8 24.2 18L23 26.8H13L11.8 18Z" fill="#6BB6E8"/>
+        </svg>`,
+      bottle: `
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="9" fill="#E5F3F1"/>
+          <rect x="15" y="6" width="6" height="3.2" rx="1" fill="#2D6A6A"/>
+          <path d="M14 10.5H22L23.5 14V28C23.5 29.1 22.6 30 21.5 30H14.5C13.4 30 12.5 29.1 12.5 28V14L14 10.5Z" fill="#FFFFFF" stroke="#2D6A6A" stroke-width="1.7"/>
+          <path class="picto-wave" d="M13.3 19.5C15.2 18.5 17 20.5 18.5 19.5C20 18.5 21.6 20.3 22.7 19.5V28.5H13.3V19.5Z" fill="#6EC2BD"/>
+        </svg>`,
+      backpack: `
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="9" fill="#E4F0EC"/>
+          <g class="picto-sway">
+            <path d="M14.5 10.5C14.5 8.5 16 7 18 7C20 7 21.5 8.5 21.5 10.5" stroke="#1F564F" stroke-width="2" stroke-linecap="round"/>
+            <rect x="10" y="10.5" width="16" height="18.5" rx="5" fill="#2D6A6A"/>
+            <rect x="12.5" y="18.5" width="11" height="7.5" rx="2.5" fill="#89C7BA"/>
+            <line x1="15" y1="21.5" x2="21" y2="21.5" stroke="#1F564F" stroke-width="1.5" stroke-linecap="round"/>
+          </g>
+        </svg>`,
+      bag: `
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="9" fill="#E6ECF7"/>
+          <g class="picto-sway">
+            <path d="M14 11C14 8.8 15.8 7 18 7C20.2 7 22 8.8 22 11" stroke="#243E78" stroke-width="2" stroke-linecap="round"/>
+            <rect x="9" y="11" width="18" height="17" rx="4.5" fill="#3B5B8C"/>
+            <rect x="12" y="18" width="12" height="7" rx="2" fill="#A4BDE8"/>
+          </g>
+        </svg>`,
+      book: `
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="9" fill="#F8EFE2"/>
+          <path d="M7 11.5C7 10.4 7.9 9.5 9 9.5H16.5C17.3 9.5 18 10.2 18 11V26.5C16.5 25.5 14 25 9 25.5C7.9 25.6 7 24.7 7 23.6V11.5Z" fill="#FFFFFF" stroke="#B4690E" stroke-width="1.6"/>
+          <path d="M29 11.5C29 10.4 28.1 9.5 27 9.5H19.5C18.7 9.5 18 10.2 18 11V26.5C19.5 25.5 22 25 27 25.5C28.1 25.6 29 24.7 29 23.6V11.5Z" fill="#FFF8EE" stroke="#B4690E" stroke-width="1.6"/>
+          <g class="picto-glow">
+            <line x1="10.5" y1="14" x2="15" y2="14" stroke="#2D6A6A" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="10.5" y1="18" x2="15" y2="18" stroke="#2D6A6A" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="21" y1="14" x2="25.5" y2="14" stroke="#B4690E" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="21" y1="18" x2="25.5" y2="18" stroke="#B4690E" stroke-width="1.5" stroke-linecap="round"/>
+          </g>
+        </svg>`,
+      bowl: `
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="9" fill="#FBF0E2"/>
+          <path class="picto-steam" d="M14 13C13 11 15 9.5 14 7.5" stroke="#D9956E" stroke-width="1.6" stroke-linecap="round"/>
+          <path class="picto-steam delay" d="M21.5 13C20.5 11 22.5 9.5 21.5 7.5" stroke="#D9956E" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M8 17H28C28 23.5 23.5 28 18 28C12.5 28 8 23.5 8 17Z" fill="#D48453"/>
+          <rect x="13" y="27.5" width="10" height="2.3" rx="1" fill="#A65E32"/>
+        </svg>`,
+      fruit: `
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="9" fill="#FCECEB"/>
+          <path d="M18 11.5C14.5 10.5 10.5 13 10.5 18.5C10.5 24 14 28.5 17 28.5C17.8 28.5 18.2 28 18.5 28C18.8 28 19.2 28.5 20 28.5C23 28.5 25.5 24 25.5 18.5C25.5 13 21.5 10.5 18 11.5Z" fill="#DF645C"/>
+          <ellipse cx="14.5" cy="17" rx="1.6" ry="3.2" transform="rotate(-15 14.5 17)" fill="#FFFFFF" opacity="0.35"/>
+          <path d="M18 11.5C18 9.2 19 7.8 20.5 7" stroke="#6E4E37" stroke-width="1.7" stroke-linecap="round"/>
+          <path class="picto-sway" d="M18.5 10.5C19.5 7.5 23 7 24.5 9C23 11 20 11.5 18.5 10.5Z" fill="#5EA673"/>
+        </svg>`,
+      phone: `
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="9" fill="#E6ECF7"/>
+          <rect x="11.5" y="6.5" width="13" height="23" rx="3" fill="#243E78"/>
+          <rect class="picto-glow" x="13.2" y="9.2" width="9.6" height="16.5" rx="1.5" fill="#9CC4F7"/>
+          <circle cx="18" cy="27.5" r="1" fill="#DCE5F7"/>
+        </svg>`,
+      laptop: `
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="9" fill="#E6ECF7"/>
+          <rect x="8.5" y="9" width="19" height="13.5" rx="2.2" fill="#243E78"/>
+          <rect class="picto-glow" x="10.5" y="11" width="15" height="9.5" rx="1" fill="#A6C8F8"/>
+          <path d="M6 24.5H30L28.5 27H7.5L6 24.5Z" fill="#54627F"/>
+        </svg>`,
+      mouse: `
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="9" fill="#E8EEF8"/>
+          <rect x="11.5" y="8" width="13" height="20" rx="6.5" fill="#FFFFFF" stroke="#3B5B8C" stroke-width="1.8"/>
+          <line x1="18" y1="8" x2="18" y2="16.5" stroke="#3B5B8C" stroke-width="1.5"/>
+          <line x1="11.5" y1="16.5" x2="24.5" y2="16.5" stroke="#3B5B8C" stroke-width="1.5"/>
+          <circle class="picto-pulse" cx="15" cy="12.5" r="2" fill="#3B5B8C"/>
+        </svg>`,
+      work_item: `
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="36" height="36" rx="9" fill="#E8EEF8"/>
+          <rect x="7" y="10" width="16" height="12" rx="2" fill="#243E78"/>
+          <rect class="picto-glow" x="9" y="12" width="12" height="8" rx="1" fill="#A6C8F8"/>
+          <path d="M5.5 23.5H24.5L23.2 25.8H6.8L5.5 23.5Z" fill="#54627F"/>
+          <rect x="21" y="14" width="9" height="12.5" rx="1.6" fill="#F2B872" stroke="#9C5B18" stroke-width="1.3"/>
+          <line x1="23" y1="18" x2="28" y2="18" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="23" y1="21" x2="27" y2="21" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>`
+    };
+
+    return icons[itemId] || icons.book;
   }
 
   function renderMission() {
@@ -158,7 +280,11 @@
 
       const li = document.createElement("li");
       li.className = `mission-item ${done ? "done" : ""}`;
-      li.innerHTML = `<span>${done ? "✔" : "○"}</span><span>${item.label}</span>`;
+      li.innerHTML = `
+        <span class="mission-status-mark">${done ? "✔" : "○"}</span>
+        <span class="mission-picto" aria-hidden="true">${getMissionItemIcon(item.id)}</span>
+        <span class="mission-item-label">${item.label}</span>
+      `;
       missionChecklistEl.appendChild(li);
     });
 
@@ -196,7 +322,8 @@
     });
 
     if (newlyFound) {
-      playGentleChime();
+      const allDone = mission.items.every((item) => Boolean(missionProgress[item.id]));
+      playGentleChime(allDone);
       renderMission();
     }
   }
@@ -325,6 +452,33 @@
     updateMissionWithDetections(filtered);
   }
 
+  function updateResetButtonState() {
+    if (!resetVisionBtn) return;
+    const hasSceneDesc = !sceneCardEl.classList.contains("hidden");
+    const hasAnyContent =
+      isCameraActive || hasUploadedImage || lastDetections.length > 0 || hasSceneDesc;
+    resetVisionBtn.disabled = !hasAnyContent;
+  }
+
+  function resetVisionPanel() {
+    hasUploadedImage = false;
+    imgEl.onload = null;
+    imgEl.removeAttribute("src");
+    imgEl.classList.add("hidden");
+
+    stopWebcam();
+
+    placeholderEl.classList.remove("hidden");
+    clearCanvas();
+    renderDetectedTags([]);
+
+    sceneCardEl.classList.add("hidden");
+    sceneTextEl.textContent = "";
+    sceneTimeEl.textContent = "";
+
+    updateResetButtonState();
+  }
+
   /* ---------- Câmara + Consentimento RGPD (Passo 3 e Refinamento) ---------- */
   function requestCameraStart() {
     if (hasRgpdConsent) {
@@ -361,6 +515,10 @@
 
       startCamBtn.classList.add("hidden");
       stopCamBtn.classList.remove("hidden");
+      if (visionPanelIconEl) {
+        visionPanelIconEl.classList.add("cam-live");
+      }
+      updateResetButtonState();
 
       detectWebcamFrame();
     } catch (err) {
@@ -396,6 +554,9 @@
     videoEl.classList.add("hidden");
     stopCamBtn.classList.add("hidden");
     startCamBtn.classList.remove("hidden");
+    if (visionPanelIconEl) {
+      visionPanelIconEl.classList.remove("cam-live");
+    }
 
     if (!hasUploadedImage) {
       placeholderEl.classList.remove("hidden");
@@ -406,6 +567,7 @@
       modelStatusEl.textContent = "Modelo de Visão Pronto";
       modelStatusEl.className = "status-badge ready";
     }
+    updateResetButtonState();
   }
 
   /* ---------- Carregar Imagem Alternativa (Passo 6) ---------- */
@@ -422,6 +584,7 @@
         placeholderEl.classList.add("hidden");
         imgEl.classList.remove("hidden");
         detectStaticImage();
+        updateResetButtonState();
       };
       imgEl.src = e.target.result;
     };
@@ -470,6 +633,7 @@
       if (window.OlharAmigoBridge) {
         window.OlharAmigoBridge.postVisionMessageToChat(aviso, true);
       }
+      updateResetButtonState();
       return;
     }
 
@@ -481,6 +645,7 @@
       sceneCardEl.classList.remove("hidden");
       sceneTextEl.textContent = msgSemChave;
       if (bridge) bridge.postVisionMessageToChat(msgSemChave, true);
+      updateResetButtonState();
       return;
     }
 
@@ -551,6 +716,7 @@
     } finally {
       describeSceneBtn.disabled = false;
       describeSceneBtn.textContent = "✨ Descrever Cena com IA";
+      updateResetButtonState();
     }
   }
 
@@ -559,6 +725,9 @@
   stopCamBtn.addEventListener("click", stopWebcam);
   imageUploadInput.addEventListener("change", handleImageUpload);
   describeSceneBtn.addEventListener("click", describeSceneWithAI);
+  if (resetVisionBtn) {
+    resetVisionBtn.addEventListener("click", resetVisionPanel);
+  }
 
   rgpdAcceptBtn.addEventListener("click", () => {
     hasRgpdConsent = true;
@@ -574,6 +743,9 @@
     const pct = Number(e.target.value);
     minConfidence = pct / 100;
     confidenceValueEl.textContent = `${pct}%`;
+    if (detectedThresholdLabelEl) {
+      detectedThresholdLabelEl.textContent = `(>${pct}%)`;
+    }
     if (hasUploadedImage && !isCameraActive) {
       detectStaticImage();
     }
@@ -596,6 +768,7 @@
   // Expor helpers para o módulo chatbot.js
   window.OlharAmigoVision = {
     describeSceneWithAI,
+    selectMission,
     selectMissionForProfile,
     getDetectedSummary() {
       if (!lastDetections.length) return "";
@@ -605,6 +778,6 @@
   };
 
   // Inicialização
-  populateMissions();
+  populateMissions("child");
   loadCocoModel();
 })();

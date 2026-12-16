@@ -26,33 +26,53 @@ window.OLHAR_AMIGO_DATA = {
       }
     },
     {
+      id: "higiene",
+      keywords: ["rotina da manha", "rotina da manhã", "higiene", "dentes", "escova", "acordar"],
+      responses: {
+        child:
+          "Rotina da manhã em 2 passos calmos:\n1. Pega na tua escova de dentes.\n2. Bebe um golo de água pelo copo.\nJá selecionei a missão 'Rotina da Manhã' na câmara para confirmares os 2 objetos!",
+        adult:
+          "Rotina rápida da manhã:\n1. Escova os dentes e bebe um copo de água.\n2. Confirma os itens essenciais antes de sair.\n3. Segue um passo de cada vez sem pressa."
+      }
+    },
+    {
+      id: "mala_trabalho",
+      keywords: ["mala de trabalho", "faculdade", "aulas", "mala"],
+      responses: {
+        child:
+          "Para preparar a mochila da escola:\n1. Pega na mochila.\n2. Coloca o livro ou caderno.\n3. Junta a garrafa de água.",
+        adult:
+          "Checklist para Trabalho / Faculdade:\n1. Pega na mochila ou mala.\n2. Confirma o portátil ou caderno.\n3. Confirma que levas o telemóvel.\nJá selecionei a missão 'Mala de Trabalho / Faculdade' na câmara!"
+      }
+    },
+    {
       id: "mochila",
       keywords: ["mochila", "escola", "material", "preparar mochila", "caderno"],
       responses: {
         child:
-          "Vamos preparar a mochila juntos em 3 passos simples:\n1. Pega na mochila.\n2. Coloca o livro ou caderno lá dentro.\n3. Junta a tua garrafa de água.\nDica: Podes selecionar a missão 'Preparar a Mochila' na câmara para confirmar cada objeto!",
+          "Vamos preparar a mochila juntos em 3 passos simples:\n1. Pega na mochila.\n2. Coloca o livro ou caderno lá dentro.\n3. Junta a tua garrafa de água.\nDica: Usa a missão 'Preparar a Mochila' na câmara para confirmar cada objeto!",
         adult:
-          "Checklist rápida antes de sair:\n1. Mochila ou pasta principal.\n2. Documentos/livros ou portátil necessários.\n3. Garrafa de água e telemóvel.\nPodes usar a câmara para confirmar visualmente os itens."
+          "Checklist rápida antes de sair:\n1. Mochila ou mala principal.\n2. Portátil ou caderno necessários.\n3. Telemóvel e garrafa de água.\nPodes usar a câmara para confirmar visualmente os itens."
       }
     },
     {
       id: "secretaria",
-      keywords: ["secretaria", "secretária", "mesa", "arrumar", "organizar quarto"],
+      keywords: ["area de trabalho", "área de trabalho", "secretaria", "secretária", "mesa", "arrumar", "organizar"],
       responses: {
         child:
-          "Para arrumar a secretária sem confusão:\n1. Junta os livros num só monte.\n2. Põe a garrafa ou chávena num canto seguro.\n3. Deixa o espaço à frente livre.\nSeleciona a missão 'Arrumar a Secretária' para eu verificar contigo!",
+          "Para arrumar o teu espaço sem confusão:\n1. Junta os livros num só monte.\n2. Põe o copo ou garrafa num canto seguro.\n3. Deixa o espaço à frente livre.\nSe quiseres, usa 'Descrever Cena com IA' para eu confirmar contigo!",
         adult:
-          "Organização da área de trabalho em 3 passos:\n1. Retira loiça (chávenas/garrafas) da zona do teclado.\n2. Empilha livros e cadernos de um lado.\n3. Deixa apenas o essencial visível para manter o foco."
+          "Organização da Área de Trabalho em 3 passos:\n1. Coloca o portátil ou teclado bem alinhado.\n2. Mantém o rato no espaço livre ao lado.\n3. Deixa a chávena ou garrafa num canto seguro.\nUsa a missão 'Organizar Área de Trabalho' na câmara para confirmar!"
       }
     },
     {
       id: "rotina_lanche",
-      keywords: ["lanche", "cozinha", "comer", "fome", "sair de casa", "rotina", "manha", "manhã"],
+      keywords: ["lanche", "sair de casa", "cozinha", "comer", "fome"],
       responses: {
         child:
-          "Hora do lanche ou rotina simples:\n1. Lava as mãos com água e sabão.\n2. Prepara uma fruta ou um copo de água.\n3. Arruma tudo no fim.\nSe quiseres, aponta a câmara para a mesa e clica em 'Descrever Cena com IA'.",
+          "Lanche & Sair de Casa em 3 passos:\n1. Prepara uma taça ou chávena.\n2. Junta uma fruta ou garrafa de água.\n3. Confirma o telemóvel se precisares.\nUsa a missão 'Lanche & Sair de Casa' na câmara para confirmar!",
         adult:
-          "Rotina prática — Lanche e Saída:\n1. Prepara algo simples numa taça ou chávena e junta uma peça de fruta ou água.\n2. Confirma que levas o telemóvel.\n3. Antes de sair, confirma chaves, telemóvel e mochila na missão visual."
+          "Rotina prática — Lanche & Sair de Casa:\n1. Prepara algo simples numa taça ou chávena.\n2. Junta uma peça de fruta ou garrafa de água.\n3. Antes de sair, confirma o telemóvel na missão visual."
       }
     },
     {
@@ -76,6 +96,16 @@ window.OLHAR_AMIGO_DATA = {
       }
     },
     {
+      id: "cantinho_calma",
+      keywords: ["cantinho", "peluche", "conforto", "brinquedo", "descansar"],
+      responses: {
+        child:
+          "Vamos montar o teu momento de calma:\n1. Traz o teu peluche ou objeto favorito.\n2. Escolhe um livro calmo ou bebe um golo de água.\n3. Abre a 'Pausa Calma 4-4-4' ali em cima para respirar devagar!",
+        adult:
+          "Criar um espaço calmo ajuda a baixar o ritmo:\n1. Afasta distrações e barulho.\n2. Prepara água ou chá e usa a Pausa Calma 4-4-4 no topo."
+      }
+    },
+    {
       id: "despedida",
       keywords: ["adeus", "tchau", "ate logo", "até logo", "obrigado", "obrigada", "consegui"],
       responses: {
@@ -87,8 +117,19 @@ window.OLHAR_AMIGO_DATA = {
     }
   ],
 
-  // 3 Missões Visuais alinhadas com classes reais do modelo COCO-SSD
+  // 6 Missões Visuais (3 para Criança + 3 para Jovem Adulto) alinhadas com COCO-SSD
   missions: [
+    // --- Modo Criança (3 Missões) ---
+    {
+      id: "rotina_manha",
+      profile: "child",
+      title: "🦷 Rotina da Manhã",
+      description: "Confirma os 2 itens simples da tua rotina da manhã.",
+      items: [
+        { id: "toothbrush", label: "Escova de Dentes", cocoClasses: ["toothbrush"] },
+        { id: "cup", label: "Copo de Água", cocoClasses: ["cup"] }
+      ]
+    },
     {
       id: "mochila",
       profile: "child",
@@ -101,13 +142,26 @@ window.OLHAR_AMIGO_DATA = {
       ]
     },
     {
-      id: "secretaria",
+      id: "lanche_sair_crianca",
       profile: "child",
-      title: "📚 Arrumar a Secretária",
-      description: "Confirma que os objetos principais estão organizados na mesa.",
+      title: "🥣 Lanche & Sair de Casa",
+      description: "Verifica os 3 itens simples para o lanche e saída.",
+      items: [
+        { id: "bowl", label: "Taça ou Chávena", cocoClasses: ["bowl", "cup"] },
+        { id: "fruit", label: "Fruta ou Garrafa", cocoClasses: ["apple", "banana", "orange", "bottle"] },
+        { id: "phone", label: "Telemóvel", cocoClasses: ["cell phone"] }
+      ]
+    },
+
+    // --- Modo Jovem Adulto (3 Missões) ---
+    {
+      id: "area_trabalho",
+      profile: "adult",
+      title: "💻 Organizar Área de Trabalho",
+      description: "Confirma que tens os itens essenciais organizados na secretária.",
       items: [
         { id: "laptop", label: "Portátil ou Teclado", cocoClasses: ["laptop", "keyboard"] },
-        { id: "book", label: "Livro", cocoClasses: ["book"] },
+        { id: "mouse", label: "Rato", cocoClasses: ["mouse"] },
         { id: "cup", label: "Chávena ou Garrafa", cocoClasses: ["cup", "bottle"] }
       ]
     },
@@ -119,6 +173,17 @@ window.OLHAR_AMIGO_DATA = {
       items: [
         { id: "bowl", label: "Taça ou Chávena", cocoClasses: ["bowl", "cup"] },
         { id: "fruit", label: "Fruta ou Garrafa", cocoClasses: ["apple", "banana", "orange", "bottle"] },
+        { id: "phone", label: "Telemóvel", cocoClasses: ["cell phone"] }
+      ]
+    },
+    {
+      id: "mala_trabalho",
+      profile: "adult",
+      title: "🎒 Mala de Trabalho / Faculdade",
+      description: "Confirma os itens antes de saíres para o trabalho ou aulas.",
+      items: [
+        { id: "bag", label: "Mochila ou Mala", cocoClasses: ["backpack", "handbag"] },
+        { id: "work_item", label: "Portátil ou Caderno", cocoClasses: ["laptop", "book"] },
         { id: "phone", label: "Telemóvel", cocoClasses: ["cell phone"] }
       ]
     }
@@ -151,6 +216,7 @@ window.OLHAR_AMIGO_DATA = {
     bed: { label: "Cama", category: "espaco" },
     "dining table": { label: "Mesa", category: "espaco" },
     clock: { label: "Relógio", category: "espaco" },
+    "teddy bear": { label: "Peluche", category: "espaco" },
     toothbrush: { label: "Escova de dentes", category: "higiene" },
     handbag: { label: "Mala", category: "escola" },
     umbrella: { label: "Guarda-chuva", category: "escola" }

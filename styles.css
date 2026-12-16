@@ -195,50 +195,70 @@ body {
 }
 
 .profile-avatar {
-  width: 28px;
-  height: 28px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   overflow: hidden;
   display: grid;
   place-items: center;
   flex-shrink: 0;
   background: #ffffff;
-  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  border: 2px solid rgba(255, 255, 255, 0.8);
 }
 
 .profile-avatar svg {
-  width: 28px;
-  height: 28px;
+  width: 40px;
+  height: 40px;
   display: block;
 }
 
 .avatar-eyes {
   transform-box: fill-box;
   transform-origin: center;
-  animation: gentleBlink 4.6s infinite ease-in-out;
+  animation: gentleBlink 3.8s infinite ease-in-out;
 }
 
 .profile-btn.active .avatar-head,
 .profile-btn:hover .avatar-head {
   transform-box: fill-box;
   transform-origin: center bottom;
-  animation: gentleBob 3.2s infinite ease-in-out;
+  animation: gentleTiltBob 3.6s infinite ease-in-out;
+}
+
+.avatar-hand {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.profile-btn.active .avatar-hand,
+.profile-btn:hover .avatar-hand {
+  opacity: 1;
+  animation: gentleWave 2.4s infinite ease-in-out;
 }
 
 @keyframes gentleBlink {
-  0%, 92%, 100% { transform: scaleY(1); }
-  95% { transform: scaleY(0.15); }
+  0%, 90%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.12); }
 }
 
-@keyframes gentleBob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-1.2px); }
+@keyframes gentleTiltBob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-2px) rotate(2deg); }
+}
+
+@keyframes gentleWave {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-3px) rotate(12deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .avatar-eyes,
   .profile-btn.active .avatar-head,
   .profile-btn:hover .avatar-head,
+  .profile-btn.active .avatar-hand,
+  .profile-btn:hover .avatar-hand,
   .breath-circle {
     animation: none;
   }
@@ -260,6 +280,15 @@ body {
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.icon-toggle:focus {
+  outline: none;
+}
+
+.icon-toggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .icon-toggle:hover {
@@ -328,6 +357,89 @@ body {
 .panel-icon svg {
   width: 18px;
   height: 18px;
+}
+
+/* Ícone Olhar Visual / Logótipo com fundo arco-íris mais colorido + olho vivo (Opções A + B) */
+.brand-icon.vision-eye-badge,
+.panel-icon.vision-eye-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: linear-gradient(
+    135deg,
+    #ff8fa3 0%,
+    #ffbe86 20%,
+    #ffe680 40%,
+    #8ce0b3 60%,
+    #8ec5ff 80%,
+    #c8a6ff 100%
+  );
+  background-size: 145% 145%;
+  color: #1c2842;
+  border: 1.5px solid rgba(28, 40, 66, 0.16);
+  animation: rainbowCalmDrift 10s infinite ease-in-out;
+}
+
+.brand-icon.vision-eye-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.brand-icon.vision-eye-badge svg {
+  width: 26px;
+  height: 26px;
+}
+
+.vision-eye-badge svg {
+  width: 24px;
+  height: 24px;
+}
+
+.eye-blink-group {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eyeCalmBlink 4.4s infinite ease-in-out;
+}
+
+.eye-iris {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eyeLookAround 5.2s infinite ease-in-out;
+}
+
+.vision-eye-badge.cam-live {
+  animation: rainbowCalmDrift 12s infinite ease-in-out, eyeFocusHalo 2.6s infinite ease-in-out;
+}
+
+@keyframes rainbowCalmDrift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes eyeCalmBlink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(0.12); }
+}
+
+@keyframes eyeLookAround {
+  0%, 20%, 100% { transform: translateX(0); }
+  40%, 50% { transform: translateX(-1.6px); }
+  75%, 85% { transform: translateX(1.6px); }
+}
+
+@keyframes eyeFocusHalo {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(45, 106, 106, 0.28); }
+  50% { box-shadow: 0 0 0 5px rgba(45, 106, 106, 0.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vision-eye-badge,
+  .eye-blink-group,
+  .eye-iris,
+  .vision-eye-badge.cam-live {
+    animation: none;
+  }
 }
 
 .panel-header h2,
@@ -670,21 +782,148 @@ body {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
   gap: 10px;
 }
 
 .mission-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 11px;
+  gap: 9px;
+  padding: 8px 11px;
+  border-radius: 12px;
   background: var(--bg-surface);
   border: 1px solid var(--border);
   font-size: 0.86rem;
   font-weight: 600;
   transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.mission-status-mark {
+  font-size: 0.92rem;
+  flex-shrink: 0;
+}
+
+.mission-picto {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.mission-picto svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+  transform-origin: center bottom;
+  animation: pictoGentleRock 3.6s infinite ease-in-out;
+}
+
+.mission-item-label {
+  line-height: 1.25;
+}
+
+/* Animações suaves dos objetos da missão (pausam quando o objeto é encontrado!) */
+.picto-sway {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pictoSway 3.4s infinite ease-in-out;
+}
+
+.picto-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pictoWave 3s infinite ease-in-out;
+}
+
+.picto-bubble {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pictoBubble 2.8s infinite ease-in-out;
+}
+
+.picto-bubble.delay {
+  animation-delay: 1.1s;
+}
+
+.picto-steam {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: pictoSteam 3.2s infinite ease-in-out;
+}
+
+.picto-steam.delay {
+  animation-delay: 1.2s;
+}
+
+.picto-glow {
+  animation: pictoGlow 3.2s infinite ease-in-out;
+}
+
+.picto-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pictoClick 2.8s infinite ease-in-out;
+}
+
+.mission-item.done .mission-picto svg,
+.mission-item.done .picto-sway,
+.mission-item.done .picto-wave,
+.mission-item.done .picto-bubble,
+.mission-item.done .picto-steam,
+.mission-item.done .picto-glow,
+.mission-item.done .picto-pulse {
+  animation: none;
+}
+
+@keyframes pictoGentleRock {
+  0%, 100% { transform: rotate(-3.5deg) translateY(0); }
+  50% { transform: rotate(3.5deg) translateY(-1.2px); }
+}
+
+@keyframes pictoSway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+@keyframes pictoWave {
+  0%, 100% { transform: translateY(0) skewX(-2deg); }
+  50% { transform: translateY(-1.6px) skewX(2deg); }
+}
+
+@keyframes pictoBubble {
+  0%, 100% { transform: translateY(1.5px) scale(0.85); opacity: 0.55; }
+  50% { transform: translateY(-2.5px) scale(1.1); opacity: 1; }
+}
+
+@keyframes pictoSteam {
+  0%, 100% { transform: translateY(1.5px); opacity: 0.35; }
+  50% { transform: translateY(-2.5px); opacity: 0.95; }
+}
+
+@keyframes pictoGlow {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+@keyframes pictoClick {
+  0%, 70%, 100% { transform: scale(1); opacity: 0.75; }
+  85% { transform: scale(1.25); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mission-picto svg,
+  .picto-sway,
+  .picto-wave,
+  .picto-bubble,
+  .picto-steam,
+  .picto-glow,
+  .picto-pulse {
+    animation: none;
+  }
 }
 
 .mission-item.done {
@@ -718,34 +957,46 @@ body {
   gap: 8px;
 }
 
-.mode-toggle {
+.mode-switcher {
   display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 13px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--done-border);
-  font-size: 0.81rem;
+  flex-wrap: wrap;
+  background: var(--bg-surface);
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  gap: 4px;
+}
+
+.mode-choice-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.mode-toggle.intents {
+.mode-choice-btn:focus {
+  outline: none;
+}
+
+.mode-choice-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.mode-choice-btn:hover:not(.active) {
   background: var(--bg-soft-pill);
-  color: var(--primary);
+  color: var(--text-main);
 }
 
-.mode-toggle.llm {
+.mode-choice-btn.active {
   background: var(--primary);
   color: var(--primary-text);
-  border-color: var(--primary);
-}
-
-.mode-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
 .btn-calm-mini {
@@ -757,6 +1008,15 @@ body {
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
+}
+
+.btn-calm-mini:focus {
+  outline: none;
+}
+
+.btn-calm-mini:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .btn-calm-mini:hover {
@@ -775,9 +1035,9 @@ body {
 }
 
 .profile-illustration {
-  width: 86px;
-  height: 58px;
-  border-radius: 10px;
+  width: 112px;
+  height: 78px;
+  border-radius: 12px;
   background: var(--bg-card);
   border: 1px solid var(--border);
   display: grid;
@@ -787,8 +1047,9 @@ body {
 }
 
 .profile-illustration svg {
-  width: 78px;
-  height: 54px;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .profile-illustration img {
@@ -796,6 +1057,81 @@ body {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+/* Animações calmas dos quadros de perfil (Opção 2) */
+.scene-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gentleBlink 4.2s infinite ease-in-out;
+}
+
+.scene-owl-head {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: owlTilt 4.8s infinite ease-in-out;
+}
+
+.scene-sun {
+  animation: sunShimmer 5.5s infinite ease-in-out;
+}
+
+.scene-breathe {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: calmBodyBreathe 5s infinite ease-in-out;
+}
+
+.scene-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: musicWaveFlow 6s infinite ease-in-out;
+}
+
+.scene-note {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: noteFloat 4.2s infinite ease-in-out;
+}
+
+.scene-note.delay {
+  animation-delay: 1.6s;
+}
+
+@keyframes owlTilt {
+  0%, 100% { transform: rotate(-2deg) translateY(0); }
+  50% { transform: rotate(3deg) translateY(-1.5px); }
+}
+
+@keyframes sunShimmer {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.85; }
+}
+
+@keyframes calmBodyBreathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes musicWaveFlow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+
+@keyframes noteFloat {
+  0%, 100% { transform: translateY(1.5px) rotate(-4deg); opacity: 0.7; }
+  50% { transform: translateY(-3.5px) rotate(5deg); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-eye,
+  .scene-owl-head,
+  .scene-sun,
+  .scene-breathe,
+  .scene-wave,
+  .scene-note {
+    animation: none;
+  }
 }
 
 .profile-card-copy strong {
@@ -820,24 +1156,65 @@ body {
   border: 1px solid var(--done-border);
 }
 
-.breath-circle {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--primary);
-  color: #ffffff;
-  font-size: 0.72rem;
-  font-weight: 700;
+.calm-visual {
+  width: 82px;
+  height: 92px;
   display: grid;
   place-items: center;
-  animation: calmBreath 12s infinite ease-in-out;
   flex-shrink: 0;
 }
 
-@keyframes calmBreath {
-  0%, 100% { transform: scale(0.86); opacity: 0.85; }
-  33% { transform: scale(1.06); opacity: 1; }
-  66% { transform: scale(1.06); opacity: 1; }
+.breath-balloon {
+  position: relative;
+  width: 76px;
+  height: 90px;
+  color: var(--primary);
+  transform-origin: center 42%;
+  animation: balloonBreath 12s infinite ease-in-out;
+}
+
+.breath-balloon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.breath-label {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: #ffffff;
+  line-height: 1.15;
+  pointer-events: none;
+  width: 64px;
+}
+
+.breath-label strong {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.breath-label span {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+@keyframes balloonBreath {
+  0% { transform: scale(0.76); opacity: 0.88; }
+  33.33% { transform: scale(1.06); opacity: 1; }
+  66.66% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(0.76); opacity: 0.88; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breath-balloon {
+    animation: none;
+  }
 }
 
 .calm-copy {
@@ -946,6 +1323,12 @@ body {
   color: rgba(255, 255, 255, 0.85);
 }
 
+.speech-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .speak-btn {
   border: 1px solid var(--border);
   background: var(--bg-surface);
@@ -957,8 +1340,33 @@ body {
   cursor: pointer;
 }
 
+.speak-btn:focus {
+  outline: none;
+}
+
+.speak-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
 .speak-btn:hover {
   background: var(--bg-soft-pill);
+}
+
+.speak-btn.active-speech {
+  background: var(--bg-soft-pill);
+  border-color: var(--done-border);
+  color: var(--primary);
+}
+
+.speak-btn.stop-speech {
+  background: var(--error-bg);
+  border-color: #ecc6c6;
+  color: var(--error-text);
+}
+
+.speak-btn.stop-speech:hover {
+  filter: brightness(0.96);
 }
 
 /* Indicador "a escrever..." */
