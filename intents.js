@@ -127,7 +127,7 @@ window.OLHAR_AMIGO_DATA = {
       description: "Confirma os 2 itens simples da tua rotina da manhã.",
       items: [
         { id: "toothbrush", label: "Escova de Dentes", cocoClasses: ["toothbrush"] },
-        { id: "cup", label: "Copo de Água", cocoClasses: ["cup"] }
+        { id: "cup", label: "Copo de Água", cocoClasses: ["cup", "wine glass"] }
       ]
     },
     {
@@ -147,7 +147,7 @@ window.OLHAR_AMIGO_DATA = {
       title: "🥣 Lanche & Sair de Casa",
       description: "Verifica os 3 itens simples para o lanche e saída.",
       items: [
-        { id: "bowl", label: "Taça ou Chávena", cocoClasses: ["bowl", "cup"] },
+        { id: "bowl", label: "Taça ou Chávena", cocoClasses: ["bowl", "cup", "wine glass"] },
         { id: "fruit", label: "Fruta ou Garrafa", cocoClasses: ["apple", "banana", "orange", "bottle"] },
         { id: "phone", label: "Telemóvel", cocoClasses: ["cell phone"] }
       ]
@@ -162,7 +162,7 @@ window.OLHAR_AMIGO_DATA = {
       items: [
         { id: "laptop", label: "Portátil ou Teclado", cocoClasses: ["laptop", "keyboard"] },
         { id: "mouse", label: "Rato", cocoClasses: ["mouse"] },
-        { id: "cup", label: "Chávena ou Garrafa", cocoClasses: ["cup", "bottle"] }
+        { id: "cup", label: "Chávena ou Garrafa", cocoClasses: ["cup", "wine glass", "bottle"] }
       ]
     },
     {
@@ -171,7 +171,7 @@ window.OLHAR_AMIGO_DATA = {
       title: "🥣 Lanche & Sair de Casa",
       description: "Verifica os itens para o lanche rápido e saída com autonomia.",
       items: [
-        { id: "bowl", label: "Taça ou Chávena", cocoClasses: ["bowl", "cup"] },
+        { id: "bowl", label: "Taça ou Chávena", cocoClasses: ["bowl", "cup", "wine glass"] },
         { id: "fruit", label: "Fruta ou Garrafa", cocoClasses: ["apple", "banana", "orange", "bottle"] },
         { id: "phone", label: "Telemóvel", cocoClasses: ["cell phone"] }
       ]
@@ -182,44 +182,95 @@ window.OLHAR_AMIGO_DATA = {
       title: "🎒 Mala de Trabalho / Faculdade",
       description: "Confirma os itens antes de saíres para o trabalho ou aulas.",
       items: [
-        { id: "bag", label: "Mochila ou Mala", cocoClasses: ["backpack", "handbag"] },
+        { id: "bag", label: "Mochila ou Mala", cocoClasses: ["backpack", "handbag", "suitcase"] },
         { id: "work_item", label: "Portátil ou Caderno", cocoClasses: ["laptop", "book"] },
         { id: "phone", label: "Telemóvel", cocoClasses: ["cell phone"] }
       ]
     }
   ],
 
-  // Tradução PT-PT + categorias de cor para caixas de deteção (Tutorial S5 - Refinamento)
+  // Tradução PT-PT completa das 80 classes COCO-SSD + categorias de cor (Tutorial S5)
   cocoTranslations: {
     person: { label: "Pessoa", category: "pessoa" },
+    bicycle: { label: "Bicicleta", category: "espaco" },
+    car: { label: "Carro", category: "espaco" },
+    motorcycle: { label: "Mota", category: "espaco" },
+    airplane: { label: "Avião", category: "espaco" },
+    bus: { label: "Autocarro", category: "espaco" },
+    train: { label: "Comboio", category: "espaco" },
+    truck: { label: "Camião", category: "espaco" },
+    boat: { label: "Barco", category: "espaco" },
+    "traffic light": { label: "Semáforo", category: "espaco" },
+    "fire hydrant": { label: "Boca de incêndio", category: "espaco" },
+    "stop sign": { label: "Sinal de Stop", category: "espaco" },
+    "parking meter": { label: "Parquímetro", category: "espaco" },
+    bench: { label: "Banco", category: "espaco" },
+    bird: { label: "Pássaro", category: "outro" },
+    cat: { label: "Gato", category: "outro" },
+    dog: { label: "Cão", category: "outro" },
+    horse: { label: "Cavalo", category: "outro" },
+    sheep: { label: "Ovelha", category: "outro" },
+    cow: { label: "Vaca", category: "outro" },
+    elephant: { label: "Elefante", category: "outro" },
+    bear: { label: "Urso", category: "outro" },
+    zebra: { label: "Zebra", category: "outro" },
+    giraffe: { label: "Girafa", category: "outro" },
     backpack: { label: "Mochila", category: "escola" },
-    book: { label: "Livro", category: "escola" },
-    scissors: { label: "Tesoura", category: "escola" },
-    laptop: { label: "Portátil", category: "tecnologia" },
-    keyboard: { label: "Teclado", category: "tecnologia" },
-    mouse: { label: "Rato", category: "tecnologia" },
-    "cell phone": { label: "Telemóvel", category: "tecnologia" },
-    tv: { label: "Ecrã / TV", category: "tecnologia" },
-    remote: { label: "Comando", category: "tecnologia" },
+    umbrella: { label: "Guarda-chuva", category: "escola" },
+    handbag: { label: "Mala", category: "escola" },
+    tie: { label: "Gravata", category: "escola" },
+    suitcase: { label: "Mala de viagem", category: "escola" },
+    frisbee: { label: "Frisbee", category: "outro" },
+    skis: { label: "Esquis", category: "outro" },
+    snowboard: { label: "Snowboard", category: "outro" },
+    "sports ball": { label: "Bola", category: "outro" },
+    kite: { label: "Papagaio", category: "outro" },
+    "baseball bat": { label: "Taco", category: "outro" },
+    "baseball glove": { label: "Luva", category: "outro" },
+    skateboard: { label: "Skate", category: "outro" },
+    surfboard: { label: "Prancha", category: "outro" },
+    "tennis racket": { label: "Raquete", category: "outro" },
     bottle: { label: "Garrafa", category: "alimentacao" },
+    "wine glass": { label: "Copo", category: "alimentacao" },
     cup: { label: "Chávena / Copo", category: "alimentacao" },
-    bowl: { label: "Taça", category: "alimentacao" },
     fork: { label: "Garfo", category: "alimentacao" },
     knife: { label: "Faca", category: "alimentacao" },
     spoon: { label: "Colher", category: "alimentacao" },
-    apple: { label: "Maçã", category: "alimentacao" },
+    bowl: { label: "Taça", category: "alimentacao" },
     banana: { label: "Banana", category: "alimentacao" },
-    orange: { label: "Laranja", category: "alimentacao" },
+    apple: { label: "Maçã", category: "alimentacao" },
     sandwich: { label: "Sandes", category: "alimentacao" },
+    orange: { label: "Laranja", category: "alimentacao" },
+    broccoli: { label: "Brócolos", category: "alimentacao" },
+    carrot: { label: "Cenoura", category: "alimentacao" },
+    "hot dog": { label: "Cachorro", category: "alimentacao" },
+    pizza: { label: "Pizza", category: "alimentacao" },
+    donut: { label: "Donut", category: "alimentacao" },
+    cake: { label: "Bolo", category: "alimentacao" },
     chair: { label: "Cadeira", category: "espaco" },
     couch: { label: "Sofá", category: "espaco" },
+    "potted plant": { label: "Planta / Vaso", category: "espaco" },
     bed: { label: "Cama", category: "espaco" },
     "dining table": { label: "Mesa", category: "espaco" },
+    toilet: { label: "Sanita", category: "higiene" },
+    tv: { label: "Ecrã / TV", category: "tecnologia" },
+    laptop: { label: "Portátil", category: "tecnologia" },
+    mouse: { label: "Rato", category: "tecnologia" },
+    remote: { label: "Comando", category: "tecnologia" },
+    keyboard: { label: "Teclado", category: "tecnologia" },
+    "cell phone": { label: "Telemóvel", category: "tecnologia" },
+    microwave: { label: "Micro-ondas", category: "alimentacao" },
+    oven: { label: "Forno", category: "alimentacao" },
+    toaster: { label: "Torradeira", category: "alimentacao" },
+    sink: { label: "Lavatório / Lava-loiça", category: "higiene" },
+    refrigerator: { label: "Frigorífico", category: "alimentacao" },
+    book: { label: "Livro", category: "escola" },
     clock: { label: "Relógio", category: "espaco" },
+    vase: { label: "Jarra", category: "espaco" },
+    scissors: { label: "Tesoura", category: "escola" },
     "teddy bear": { label: "Peluche", category: "espaco" },
-    toothbrush: { label: "Escova de dentes", category: "higiene" },
-    handbag: { label: "Mala", category: "escola" },
-    umbrella: { label: "Guarda-chuva", category: "escola" }
+    "hair drier": { label: "Secador", category: "higiene" },
+    toothbrush: { label: "Escova de dentes", category: "higiene" }
   },
 
   categoryColors: {

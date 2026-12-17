@@ -55,6 +55,13 @@
   let hasRgpdConsent = false;
   let minConfidence = 0.5;
   let lastDetections = [];
+  let isDetectingFrame = false;
+  let lastDetectTimestamp = 0;
+  let lastLightCheckTimestamp = 0;
+  let isLowLight = false;
+  const stabilizedCache = new Map(); // class -> { pred, seenAt }
+  const DETECT_INTERVAL_MS = 110;
+  const STABILIZE_HOLD_MS = 550;
 
   let activeMissionId = data.missions[0].id;
   let missionProgress = {};
@@ -115,12 +122,17 @@
     }
   }
 
-  /* ---------- Carregamento do Modelo COCO-SSD (Passo 2) ---------- */
+  /* ---------- Carregamento do Modelo COCO-SSD Alta Precisão (Passo 2) ---------- */
   async function loadCocoModel() {
     try {
-      modelStatusEl.textContent = "A carregar modelo COCO-SSD...";
+      modelStatusEl.textContent = "A carregar COCO-SSD (alta precisão)...";
       modelStatusEl.className = "status-badge loading";
-      cocoModel = await cocoSsd.load();
+      try {
+        cocoModel = await cocoSsd.load({ base: "mobilenet_v2" });
+      } catch (primaryErr) {
+        console.warn("Fallback para modelo lite do COCO-SSD:", primaryErr);
+        cocoModel = await cocoSsd.load();
+      }
       modelStatusEl.textContent = "Modelo de Visão Pronto";
       modelStatusEl.className = "status-badge ready";
     } catch (err) {
@@ -396,7 +408,10 @@
     if (!filteredPredictions.length) {
       const empty = document.createElement("span");
       empty.className = "tag-empty";
-      empty.textContent = `Nenhum objeto acima de ${Math.round(minConfidence * 100)}%`;
+      empty.textContent =
+        isCameraActive && isLowLight
+          ? `Ambiente escuro — aproxima o objeto da luz (mín. ${Math.round(minConfidence * 100)}%)`
+          : `Nenhum objeto acima de ${Math.round(minConfidence * 100)}%`;
       detectedTagsEl.appendChild(empty);
       return;
     }
@@ -419,19 +434,78 @@
     });
   }
 
+  /* ---------- Estabilização e Luminosidade ---------- */
+  function stabilizeDetections(filtered) {
+    const now = performance.now();
+    const currentClasses = new Set();
+
+    filtered.forEach((pred) => {
+      currentClasses.add(pred.class);
+      stabilizedCache.set(pred.class, { pred, seenAt: now });
+    });
+
+    const result = [...filtered];
+    for (const [cls, entry] of stabilizedCache.entries()) {
+      if (!currentClasses.has(cls)) {
+        if (now - entry.seenAt <= STABILIZE_HOLD_MS && entry.pred.score >= minConfidence) {
+          result.push(entry.pred);
+        } else {
+          stabilizedCache.delete(cls);
+        }
+      }
+    }
+    return result;
+  }
+
+  function checkWebcamBrightness() {
+    const now = performance.now();
+    if (now - lastLightCheckTimestamp < 2000) return;
+    lastLightCheckTimestamp = now;
+
+    try {
+      const sample = document.createElement("canvas");
+      sample.width = 24;
+      sample.height = 18;
+      const sCtx = sample.getContext("2d");
+      sCtx.drawImage(videoEl, 0, 0, 24, 18);
+      const data = sCtx.getImageData(0, 0, 24, 18).data;
+      let totalLuma = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        totalLuma += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      }
+      const avgLuma = totalLuma / (24 * 18);
+      isLowLight = avgLuma < 45;
+    } catch {
+      isLowLight = false;
+    }
+  }
+
   /* ---------- Deteção em Tempo Real (Passos 4 e 5) ---------- */
   async function detectWebcamFrame() {
     if (!isCameraActive) return;
 
-    if (cocoModel && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+    const now = performance.now();
+    if (
+      cocoModel &&
+      !isDetectingFrame &&
+      now - lastDetectTimestamp >= DETECT_INTERVAL_MS &&
+      videoEl.readyState >= 2 &&
+      videoEl.videoWidth > 0
+    ) {
+      isDetectingFrame = true;
+      lastDetectTimestamp = now;
       try {
-        const predictions = await cocoModel.detect(videoEl);
+        checkWebcamBrightness();
+        const predictions = await cocoModel.detect(videoEl, 20, 0.3);
         const filtered = predictions.filter((p) => p.score >= minConfidence);
-        drawDetections(filtered, videoEl.videoWidth, videoEl.videoHeight);
-        renderDetectedTags(filtered);
-        updateMissionWithDetections(filtered);
+        const stable = stabilizeDetections(filtered);
+        drawDetections(stable, videoEl.videoWidth, videoEl.videoHeight);
+        renderDetectedTags(stable);
+        updateMissionWithDetections(stable);
       } catch (err) {
         console.error("Erro na deteção de frame:", err);
+      } finally {
+        isDetectingFrame = false;
       }
     }
 
@@ -445,7 +519,8 @@
     }
     if (!imgEl.naturalWidth) return;
 
-    const predictions = await cocoModel.detect(imgEl);
+    stabilizedCache.clear();
+    const predictions = await cocoModel.detect(imgEl, 20, 0.3);
     const filtered = predictions.filter((p) => p.score >= minConfidence);
     drawDetections(filtered, imgEl.naturalWidth, imgEl.naturalHeight);
     renderDetectedTags(filtered);
@@ -498,10 +573,25 @@
 
     try {
       stopWebcam();
-      mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: true,
-        audio: false
-      });
+      stabilizedCache.clear();
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          },
+          audio: false
+        });
+      } catch (hdErr) {
+        if (hdErr.name === "OverconstrainedError") {
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false
+          });
+        } else {
+          throw hdErr;
+        }
+      }
 
       videoEl.srcObject = mediaStream;
       await videoEl.play();
@@ -542,6 +632,9 @@
 
   function stopWebcam() {
     isCameraActive = false;
+    isDetectingFrame = false;
+    isLowLight = false;
+    stabilizedCache.clear();
     if (animationFrameId) {
       cancelAnimationFrame(animationFrameId);
       animationFrameId = null;
