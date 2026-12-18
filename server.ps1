@@ -63,6 +63,16 @@ try {
       $relPath = "index.html"
     }
 
+    if (($request.HttpMethod -eq "POST") -and ($relPath -ieq "__shutdown")) {
+      $okBytes = [System.Text.Encoding]::UTF8.GetBytes('{"ok":true}')
+      $response.ContentType = "application/json; charset=utf-8"
+      $response.ContentLength64 = $okBytes.Length
+      $response.OutputStream.Write($okBytes, 0, $okBytes.Length)
+      $response.OutputStream.Close()
+      Write-Host "Olhar Amigo encerrado pelo utilizador." -ForegroundColor Yellow
+      break
+    }
+
     $safeRel = $relPath -replace '/', '\'
     $fullPath = [System.IO.Path]::GetFullPath((Join-Path $rootPath $safeRel))
 

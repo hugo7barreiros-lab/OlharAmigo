@@ -1,8 +1,9 @@
 # Segredos locais (nunca enviar chaves API reais para o GitHub)
 config.local.js
 
-# Documentos do curso (manter apenas localmente)
+# Documentos do curso e imagens de reserva (manter apenas localmente)
 *.pdf
+imagens_reserva/
 
 # Ficheiros do sistema operativo e temporarios
 Thumbs.db

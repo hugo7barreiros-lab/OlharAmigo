@@ -44,6 +44,13 @@
   const settingsSaveBtn = document.getElementById("settings-save-btn");
   const settingsCloseBtn = document.getElementById("settings-close-btn");
 
+  // Modal e Ecrã de Saída
+  const exitAppBtn = document.getElementById("exit-app-btn");
+  const exitModalEl = document.getElementById("exit-modal");
+  const exitCancelBtn = document.getElementById("exit-cancel-btn");
+  const exitConfirmBtn = document.getElementById("exit-confirm-btn");
+  const goodbyeScreenEl = document.getElementById("goodbye-screen");
+
   // Estado da aplicação
   let currentProfile = "child"; // "child" | "adult"
   let chatMode = "intents";     // "intents" | "llm"
@@ -705,6 +712,41 @@
     settingsModalEl.classList.add("hidden");
     addMessageToUI("bot", "Configurações da OpenRouter guardadas para este navegador!");
   });
+
+  // Botão Sair do Programa (limpa câmara/voz, encerra server.ps1 e mostra despedida)
+  if (exitAppBtn) {
+    exitAppBtn.addEventListener("click", () => {
+      exitModalEl.classList.remove("hidden");
+    });
+  }
+
+  if (exitCancelBtn) {
+    exitCancelBtn.addEventListener("click", () => {
+      exitModalEl.classList.add("hidden");
+    });
+  }
+
+  if (exitConfirmBtn) {
+    exitConfirmBtn.addEventListener("click", async () => {
+      stopAllSpeech();
+      closeCalmBreathing();
+
+      if (window.OlharAmigoVision && window.OlharAmigoVision.resetVisionPanel) {
+        window.OlharAmigoVision.resetVisionPanel();
+      }
+
+      exitModalEl.classList.add("hidden");
+      goodbyeScreenEl.classList.remove("hidden");
+
+      try {
+        await fetch("/__shutdown", { method: "POST" });
+      } catch {
+        // Ignora caso não esteja a correr no server.ps1
+      }
+
+      window.close();
+    });
+  }
 
   // Ponte global para vision.js
   window.OlharAmigoBridge = {

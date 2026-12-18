@@ -863,6 +863,8 @@
     describeSceneWithAI,
     selectMission,
     selectMissionForProfile,
+    stopWebcam,
+    resetVisionPanel,
     getDetectedSummary() {
       if (!lastDetections.length) return "";
       const labels = [...new Set(lastDetections.map((d) => translateCocoClass(d.class)))];

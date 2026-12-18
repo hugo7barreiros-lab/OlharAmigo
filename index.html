@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Olhar Amigo — Assistente de Rotinas, Autonomia e Visão</title>
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body data-theme="child">
   <!-- Cabeçalho Principal -->
@@ -97,6 +97,10 @@
         </button>
         <button id="open-settings-btn" class="icon-toggle" type="button" title="Configurar chave OpenRouter e modelos">
           ⚙️ API & Modelos
+        </button>
+        <button id="exit-app-btn" class="icon-toggle btn-exit-animated" type="button" title="Encerrar o Olhar Amigo e fechar o servidor">
+          <span class="exit-wave-icon" aria-hidden="true">👋</span>
+          <span>Sair</span>
         </button>
       </div>
     </div>
@@ -404,6 +408,60 @@
         <button id="settings-close-btn" class="btn btn-outline" type="button">Fechar</button>
         <button id="settings-save-btn" class="btn btn-primary" type="button">Guardar Configurações</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmação de Saída -->
+  <div id="exit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exit-title">
+    <div class="modal-card exit-modal-card">
+      <div class="goodbye-avatar" aria-hidden="true">
+        <svg viewBox="0 0 84 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="42" cy="42" r="40" fill="#E6F2EE" stroke="#B7DEC7" stroke-width="2"/>
+          <path d="M22 72C25 56 32 51 42 51C52 51 59 56 62 72" fill="#2D6A6A"/>
+          <circle cx="42" cy="34" r="15" fill="#F9C9A7"/>
+          <path d="M27 31C28 21 34 17 42 17C50 17 56 21 57 31C53 26 48 24 42 24C36 24 31 26 27 31Z" fill="#7A4E32"/>
+          <circle cx="36.5" cy="34" r="2" fill="#2A201B"/>
+          <circle cx="47.5" cy="34" r="2" fill="#2A201B"/>
+          <path d="M37 41C39.5 44 44.5 44 47 41" stroke="#8F4B35" stroke-width="2" stroke-linecap="round"/>
+          <g class="goodbye-hand-svg">
+            <circle cx="67" cy="44" r="6" fill="#F9C9A7" stroke="#E0A884" stroke-width="1.4"/>
+          </g>
+        </svg>
+      </div>
+      <h3 id="exit-title">Queres sair do Olhar Amigo?</h3>
+      <p class="modal-subtitle">
+        Vou desligar a câmara, parar qualquer voz e fechar o servidor local com segurança.
+      </p>
+      <div class="modal-actions modal-actions-center">
+        <button id="exit-cancel-btn" class="btn btn-outline" type="button">Continuar aqui</button>
+        <button id="exit-confirm-btn" class="btn btn-exit-confirm" type="button">
+          <span class="exit-wave-icon" aria-hidden="true">👋</span>
+          <span>Sim, Sair Agora</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ecrã Calmo de Despedida -->
+  <div id="goodbye-screen" class="goodbye-screen hidden" role="status" aria-live="polite">
+    <div class="goodbye-card">
+      <div class="goodbye-avatar large" aria-hidden="true">
+        <svg viewBox="0 0 84 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="42" cy="42" r="40" fill="#E6F2EE" stroke="#B7DEC7" stroke-width="2"/>
+          <path d="M22 72C25 56 32 51 42 51C52 51 59 56 62 72" fill="#2D6A6A"/>
+          <circle cx="42" cy="34" r="15" fill="#F9C9A7"/>
+          <path d="M27 31C28 21 34 17 42 17C50 17 56 21 57 31C53 26 48 24 42 24C36 24 31 26 27 31Z" fill="#7A4E32"/>
+          <circle cx="36.5" cy="34" r="2" fill="#2A201B"/>
+          <circle cx="47.5" cy="34" r="2" fill="#2A201B"/>
+          <path d="M37 41C39.5 44 44.5 44 47 41" stroke="#8F4B35" stroke-width="2" stroke-linecap="round"/>
+          <g class="goodbye-hand-svg">
+            <circle cx="67" cy="44" r="6" fill="#F9C9A7" stroke="#E0A884" stroke-width="1.4"/>
+          </g>
+        </svg>
+      </div>
+      <h2>Até à próxima!</h2>
+      <p>O <strong>Olhar Amigo</strong> e o servidor local foram encerrados com segurança.</p>
+      <p class="goodbye-hint">Já podes fechar esta aba do navegador.</p>
     </div>
   </div>
 
