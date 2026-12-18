@@ -30,6 +30,7 @@
 
   const openCalmBtn = document.getElementById("open-calm-btn");
   const closeCalmBtn = document.getElementById("close-calm-btn");
+  const calmMusicBtn = document.getElementById("calm-music-btn");
   const calmCardEl = document.getElementById("calm-breathing-card");
   const breathBalloonEl = document.getElementById("breath-balloon");
   const breathCircleEl = document.getElementById("breath-circle");
@@ -58,6 +59,11 @@
   let voiceEnabled = false;
   let conversationHistory = []; // Array de histórico (Tutorial S4 Passo 7)
   let breathInterval = null;
+  let currentBreathPhaseIdx = 0;
+  let calmMusicEnabled = true;
+  let calmAudioCtx = null;
+  let calmMasterGain = null;
+  let calmScheduledNodes = [];
 
   const STORAGE_KEY_API = "olhar_amigo_openrouter_key";
   const STORAGE_KEY_MODEL = "olhar_amigo_openrouter_model";
@@ -112,6 +118,7 @@
     const utterance = new SpeechSynthesisUtterance(cleanText);
     utterance.lang = "pt-PT";
     utterance.rate = 0.95;
+    utterance.volume = 1;
 
     const voices = window.speechSynthesis.getVoices();
     const ptVoice =
@@ -530,6 +537,90 @@
     }
   }
 
+  function ensureCalmAudio() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    if (!calmAudioCtx) {
+      calmAudioCtx = new AudioContextClass();
+    }
+    if (calmAudioCtx.state === "suspended") {
+      calmAudioCtx.resume();
+    }
+    if (!calmMasterGain) {
+      calmMasterGain = calmAudioCtx.createGain();
+      calmMasterGain.gain.setValueAtTime(1, calmAudioCtx.currentTime);
+      calmMasterGain.connect(calmAudioCtx.destination);
+    }
+    return calmAudioCtx;
+  }
+
+  function stopCalmMusic() {
+    if (calmAudioCtx && calmMasterGain) {
+      const now = calmAudioCtx.currentTime;
+      calmMasterGain.gain.cancelScheduledValues(now);
+      calmMasterGain.gain.setValueAtTime(calmMasterGain.gain.value, now);
+      calmMasterGain.gain.linearRampToValueAtTime(0.0001, now + 0.18);
+    }
+    const nodesToStop = calmScheduledNodes.slice();
+    calmScheduledNodes = [];
+    setTimeout(() => {
+      nodesToStop.forEach((osc) => {
+        try {
+          osc.stop();
+          osc.disconnect();
+        } catch {
+          // Já parado
+        }
+      });
+    }, 200);
+  }
+
+  function playCalmTone(ctx, freq, startTime, duration, peakGain) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, startTime);
+
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.22);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    osc.connect(gain);
+    gain.connect(calmMasterGain);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.05);
+    calmScheduledNodes.push(osc);
+  }
+
+  function playCalmPhaseMusic(phaseIdx) {
+    if (!calmMusicEnabled || !soundEnabled || calmCardEl.classList.contains("hidden")) {
+      return;
+    }
+    const ctx = ensureCalmAudio();
+    if (!ctx || !calmMasterGain) return;
+
+    const now = ctx.currentTime;
+    calmMasterGain.gain.cancelScheduledValues(now);
+    calmMasterGain.gain.setValueAtTime(1, now);
+
+    if (phaseIdx === 0) {
+      // Inspira (4s): notas suaves a subir (Sol4 -> Si4 -> Ré5 -> Sol5) — audíveis e quentes
+      [392.0, 493.88, 587.33, 783.99].forEach((freq, i) => {
+        playCalmTone(ctx, freq, now + i * 0.92, 1.9, 0.22);
+      });
+    } else if (phaseIdx === 1) {
+      // Mantém (4s): acorde calmo sustentado em fundo (Sol4 + Si4 + Ré5)
+      [392.0, 493.88, 587.33].forEach((freq) => {
+        playCalmTone(ctx, freq, now + 0.05, 3.85, 0.12);
+      });
+    } else {
+      // Expira (4s): notas suaves a descer (Sol5 -> Ré5 -> Si4 -> Sol4)
+      [783.99, 587.33, 493.88, 392.0].forEach((freq, i) => {
+        playCalmTone(ctx, freq, now + i * 0.92, 2.0, 0.21);
+      });
+    }
+  }
+
   function openCalmBreathing() {
     calmCardEl.classList.remove("hidden");
     if (breathInterval) return;
@@ -546,22 +637,24 @@
       { label: "Mantém", time: "(4s)" },
       { label: "Expira", time: "(4s)" }
     ];
-    let idx = 0;
+    currentBreathPhaseIdx = 0;
 
-    function renderPhase(p) {
+    function renderPhase(p, phaseIdx) {
       breathCircleEl.innerHTML = `<strong>${p.label}</strong><span>${p.time}</span>`;
+      playCalmPhaseMusic(phaseIdx);
     }
 
-    renderPhase(phases[0]);
+    renderPhase(phases[0], 0);
 
     breathInterval = setInterval(() => {
-      idx = (idx + 1) % phases.length;
-      renderPhase(phases[idx]);
+      currentBreathPhaseIdx = (currentBreathPhaseIdx + 1) % phases.length;
+      renderPhase(phases[currentBreathPhaseIdx], currentBreathPhaseIdx);
     }, 4000);
   }
 
   function closeCalmBreathing() {
     calmCardEl.classList.add("hidden");
+    stopCalmMusic();
     if (breathInterval) {
       clearInterval(breathInterval);
       breathInterval = null;
@@ -685,11 +778,28 @@
   openCalmBtn.addEventListener("click", openCalmBreathing);
   closeCalmBtn.addEventListener("click", closeCalmBreathing);
 
+  if (calmMusicBtn) {
+    calmMusicBtn.addEventListener("click", () => {
+      calmMusicEnabled = !calmMusicEnabled;
+      calmMusicBtn.classList.toggle("active", calmMusicEnabled);
+      calmMusicBtn.setAttribute("aria-pressed", String(calmMusicEnabled));
+      calmMusicBtn.textContent = calmMusicEnabled ? "🔊 Música: ON" : "🔇 Música: OFF";
+      if (!calmMusicEnabled) {
+        stopCalmMusic();
+      } else {
+        playCalmPhaseMusic(currentBreathPhaseIdx);
+      }
+    });
+  }
+
   toggleSoundBtn.addEventListener("click", () => {
     soundEnabled = !soundEnabled;
     toggleSoundBtn.classList.toggle("active", soundEnabled);
     toggleSoundBtn.setAttribute("aria-pressed", String(soundEnabled));
     toggleSoundBtn.textContent = soundEnabled ? "🔔 Som Suave: ON" : "🔕 Som Suave: OFF";
+    if (!soundEnabled) {
+      stopCalmMusic();
+    }
   });
 
   toggleVoiceBtn.addEventListener("click", () => {

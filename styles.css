@@ -1349,6 +1349,19 @@ body {
   color: var(--text-main);
 }
 
+.calm-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+#calm-music-btn.active {
+  background: var(--bg-card);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
 /* Atalhos Rápidos */
 .quick-prompts {
   display: flex;

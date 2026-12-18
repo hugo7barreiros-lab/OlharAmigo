@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Olhar Amigo — Assistente de Rotinas, Autonomia e Visão</title>
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body data-theme="child">
   <!-- Cabeçalho Principal -->
@@ -328,7 +328,12 @@
           <strong id="breath-phase">Pausa Sensorial 4-4-4</strong>
           <p id="breath-instruction">Acompanha o balão devagar: enche a inspirar (4s), segura (4s) e esvazia a expirar (4s).</p>
         </div>
-        <button id="close-calm-btn" class="btn btn-outline btn-sm" type="button">Fechar</button>
+        <div class="calm-actions">
+          <button id="calm-music-btn" class="btn btn-outline btn-sm active" type="button" aria-pressed="true" title="Ligar ou silenciar a música suave da respiração">
+            🔊 Música: ON
+          </button>
+          <button id="close-calm-btn" class="btn btn-outline btn-sm" type="button">Fechar</button>
+        </div>
       </div>
 
       <!-- Botões Rápidos de Acessibilidade (sincronizados com o perfil e missões atuais) -->
