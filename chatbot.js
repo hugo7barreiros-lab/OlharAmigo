@@ -313,34 +313,46 @@
       { role: "user", content: userText }
     ];
 
-    const response = await fetch(config.OPENROUTER_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-        "HTTP-Referer": window.location.origin,
-        "X-Title": "Olhar Amigo"
-      },
-      body: JSON.stringify({
-        model: getSelectedModel(),
-        messages: messagesPayload
-      })
-    });
+    const selectedModel = getSelectedModel();
+    const fallbacks = Array.isArray(config.FREE_FALLBACK_MODELS)
+      ? config.FREE_FALLBACK_MODELS
+      : [];
+    const candidateModels = [...new Set([selectedModel, ...fallbacks])];
 
-    if (!response.ok) {
-      const errData = await response.json().catch(() => ({}));
-      if (response.status === 401 || response.status === 403) {
-        throw new Error("Chave API inválida ou sem permissão (erro 401/403).");
+    let lastError = null;
+    for (const candidateModel of candidateModels) {
+      const response = await fetch(config.OPENROUTER_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+          "HTTP-Referer": window.location.origin,
+          "X-Title": "Olhar Amigo"
+        },
+        body: JSON.stringify({
+          model: candidateModel,
+          messages: messagesPayload
+        })
+      });
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        if (response.status === 401 || response.status === 403) {
+          throw new Error("Chave API inválida ou sem permissão (erro 401/403).");
+        }
+        lastError = new Error(errData.error?.message || `Erro HTTP ${response.status}`);
+        continue;
       }
-      throw new Error(errData.error?.message || `Erro HTTP ${response.status}`);
+
+      const json = await response.json();
+      const reply = json.choices?.[0]?.message?.content?.trim();
+      if (reply) {
+        return reply;
+      }
+      lastError = new Error("A API respondeu sem conteúdo de texto.");
     }
 
-    const json = await response.json();
-    const reply = json.choices?.[0]?.message?.content?.trim();
-    if (!reply) {
-      throw new Error("A API respondeu sem conteúdo de texto.");
-    }
-    return reply;
+    throw lastError || new Error("Nenhum modelo gratuito respondeu neste momento.");
   }
 
   /* ---------- Envio de Mensagens (Decisão Intents vs LLM) ---------- */

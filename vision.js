@@ -705,7 +705,7 @@
 
     if (!source) return null;
 
-    const maxDim = 960;
+    const maxDim = 640;
     const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
     const offscreen = document.createElement("canvas");
     offscreen.width = Math.round(srcW * scale);
@@ -713,7 +713,7 @@
 
     const offCtx = offscreen.getContext("2d");
     offCtx.drawImage(source, 0, 0, offscreen.width, offscreen.height);
-    return offscreen.toDataURL("image/jpeg", 0.82);
+    return offscreen.toDataURL("image/jpeg", 0.78);
   }
 
   async function describeSceneWithAI() {
@@ -754,39 +754,101 @@
     describeSceneBtn.disabled = true;
     describeSceneBtn.textContent = "⏳ A analisar cena...";
 
-    try {
-      const response = await fetch(window.APP_CONFIG.OPENROUTER_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
-          "HTTP-Referer": window.location.origin,
-          "X-Title": "Olhar Amigo"
-        },
-        body: JSON.stringify({
-          model: modelId,
-          messages: [
-            {
-              role: "user",
-              content: [
-                { type: "text", text: promptText },
-                { type: "image_url", image_url: { url: imageDataUrl } }
-              ]
-            }
-          ]
-        })
-      });
+    const fallbacks = Array.isArray(window.APP_CONFIG.FREE_FALLBACK_MODELS)
+      ? window.APP_CONFIG.FREE_FALLBACK_MODELS
+      : [];
+    const candidateModels = [...new Set([modelId, ...fallbacks])];
 
-      if (!response.ok) {
-        const errPayload = await response.json().catch(() => ({}));
-        const detail = errPayload.error?.message || `Código HTTP ${response.status}`;
-        throw new Error(detail);
+    try {
+      let description = "";
+      let lastError = null;
+
+      for (const candidateModel of candidateModels) {
+        try {
+          const response = await fetch(window.APP_CONFIG.OPENROUTER_ENDPOINT, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${apiKey}`,
+              "HTTP-Referer": window.location.origin,
+              "X-Title": "Olhar Amigo"
+            },
+            body: JSON.stringify({
+              model: candidateModel,
+              messages: [
+                {
+                  role: "user",
+                  content: [
+                    { type: "text", text: promptText },
+                    { type: "image_url", image_url: { url: imageDataUrl } }
+                  ]
+                }
+              ]
+            })
+          });
+
+          if (!response.ok) {
+            const errPayload = await response.json().catch(() => ({}));
+            const detail = errPayload.error?.message || `Código HTTP ${response.status}`;
+            if (response.status === 401 || response.status === 403) {
+              throw Object.assign(new Error("Chave API inválida ou sem permissão (erro 401/403)."), { fatal: true });
+            }
+            lastError = new Error(detail);
+            continue;
+          }
+
+          const result = await response.json();
+          const content = result.choices?.[0]?.message?.content?.trim();
+          if (content) {
+            description = content;
+            break;
+          }
+          lastError = new Error("O modelo respondeu sem texto.");
+        } catch (attemptErr) {
+          if (attemptErr.fatal) throw attemptErr;
+          lastError = attemptErr;
+        }
       }
 
-      const result = await response.json();
-      const description =
-        result.choices?.[0]?.message?.content?.trim() ||
-        "Não foi possível gerar uma descrição desta imagem.";
+      if (!description) {
+        // Camada 2: Se todos os servidores gratuitos de visão estiverem lotados (429/503) e houver deteções locais,
+        // gerar orientação real via OpenRouter (texto) usando os objetos detetados pelo COCO-SSD
+        if (detectedList) {
+          const textFallbackPrompt =
+            profile === "child"
+              ? `És o Olhar Amigo a ajudar uma criança autista em idade escolar. Na câmara foram detetados localmente estes objetos: ${detectedList}. Explica em português simples e frases curtas o que está na mesa/cena e dá 1 a 3 passos práticos de organização.`
+              : `És o Olhar Amigo a apoiar um jovem adulto autista. Na câmara foram detetados localmente estes objetos: ${detectedList}. Resume o que foi identificado e sugere até 3 passos práticos em português claro.`;
+
+          try {
+            const textResp = await fetch(window.APP_CONFIG.OPENROUTER_ENDPOINT, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${apiKey}`,
+                "HTTP-Referer": window.location.origin,
+                "X-Title": "Olhar Amigo"
+              },
+              body: JSON.stringify({
+                model: window.APP_CONFIG.TEXT_MODEL || "openrouter/free",
+                messages: [{ role: "user", content: textFallbackPrompt }]
+              })
+            });
+            if (textResp.ok) {
+              const textJson = await textResp.json();
+              const textContent = textJson.choices?.[0]?.message?.content?.trim();
+              if (textContent) {
+                description = `${textContent}\n\n(ℹ️ Os servidores gratuitos de imagem da OpenRouter estavam ocupados neste momento, por isso a IA gerou estes passos a partir dos objetos detetados localmente: ${detectedList}.)`;
+              }
+            }
+          } catch {
+            // Mantém o erro original se também falhar
+          }
+        }
+      }
+
+      if (!description) {
+        throw lastError || new Error("Nenhum modelo gratuito disponível respondeu neste momento.");
+      }
 
       sceneCardEl.classList.remove("hidden");
       sceneTextEl.textContent = description;
