@@ -23,17 +23,17 @@ window.APP_CONFIG = {
     "google/gemma-4-26b-a4b-it:free",
     "google/gemma-4-31b-it:free",
     "nvidia/nemotron-3.5-super-vl:free",
-    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "nvidia/nemotron-3-ultra-550b-a55b:free"
   ],
 
-  // Lista de modelos disponíveis para experimentar no seletor (Tutorial S4 - Passo 7)
+  // Lista exclusiva de modelos gratuitos para experimentar no seletor (Tutorial S4 - Passo 7)
   AVAILABLE_MODELS: [
     { id: "openrouter/free", label: "OpenRouter Free (Automático)" },
     { id: "google/gemma-4-26b-a4b-it:free", label: "Google Gemma 4 26B (Gratuito + Visão)" },
     { id: "google/gemma-4-31b-it:free", label: "Google Gemma 4 31B (Gratuito + Visão)" },
     { id: "nvidia/nemotron-3.5-super-vl:free", label: "NVIDIA Nemotron 3.5 VL (Gratuito + Visão)" },
     { id: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", label: "NVIDIA Nemotron 3 Nano Omni (Gratuito + Visão)" },
-    { id: "google/gemini-2.0-flash-001", label: "Google Gemini 2.0 Flash (Visão Rápida)" },
-    { id: "google/gemini-2.5-flash", label: "Google Gemini 2.5 Flash (Avançado)" }
+    { id: "nvidia/nemotron-3-ultra-550b-a55b:free", label: "NVIDIA Nemotron 3 Ultra (Gratuito Texto)" }
   ]
 };

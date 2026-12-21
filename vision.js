@@ -920,13 +920,71 @@
     }
   });
 
+  function setConfidencePercent(pct) {
+    if (!confidenceSlider) return null;
+    const clamped = Math.max(50, Math.min(90, Math.round(Number(pct) / 5) * 5));
+    confidenceSlider.value = String(clamped);
+    minConfidence = clamped / 100;
+    confidenceValueEl.textContent = `${clamped}%`;
+    if (detectedThresholdLabelEl) {
+      detectedThresholdLabelEl.textContent = `(>${clamped}%)`;
+    }
+    if (hasUploadedImage && !isCameraActive) {
+      detectStaticImage();
+    }
+    return clamped;
+  }
+
+  function adjustConfidencePercent(deltaPct) {
+    const current = Number(confidenceSlider ? confidenceSlider.value : Math.round(minConfidence * 100));
+    return setConfidencePercent(current + deltaPct);
+  }
+
+  function resetMissionProgress() {
+    missionProgress = {};
+    renderMission();
+    const mission = data.missions.find((m) => m.id === activeMissionId) || data.missions[0];
+    return mission ? mission.title : "";
+  }
+
+  function getMissionStatus() {
+    const mission = data.missions.find((m) => m.id === activeMissionId) || data.missions[0];
+    if (!mission) return null;
+    const missingItems = mission.items
+      .filter((item) => !missionProgress[item.id])
+      .map((item) => item.label);
+    return {
+      id: mission.id,
+      title: mission.title,
+      total: mission.items.length,
+      completedCount: mission.items.length - missingItems.length,
+      missingItems
+    };
+  }
+
+  function openImagePicker() {
+    if (!imageUploadInput) return false;
+    try {
+      imageUploadInput.click();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   // Expor helpers para o módulo chatbot.js
   window.OlharAmigoVision = {
     describeSceneWithAI,
     selectMission,
     selectMissionForProfile,
+    requestCameraStart,
     stopWebcam,
     resetVisionPanel,
+    setConfidencePercent,
+    adjustConfidencePercent,
+    resetMissionProgress,
+    getMissionStatus,
+    openImagePicker,
     getDetectedSummary() {
       if (!lastDetections.length) return "";
       const labels = [...new Set(lastDetections.map((d) => translateCocoClass(d.class)))];

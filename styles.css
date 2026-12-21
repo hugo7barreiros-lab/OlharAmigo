@@ -1563,6 +1563,71 @@ body {
   outline: none;
 }
 
+/* Barra de estado e botão de Microfone */
+.voice-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg-soft-pill);
+  border: 1px solid var(--done-border);
+  font-size: 0.81rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.voice-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #b84444;
+  flex-shrink: 0;
+  animation: gentlePulse 1.4s infinite ease-in-out;
+}
+
+.voice-status-bar #voice-status-text {
+  flex: 1;
+}
+
+.btn-mic {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--done-border);
+  border-radius: 9px;
+  background: var(--bg-soft-pill);
+  color: var(--primary);
+  font-size: 0.83rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.btn-mic:focus {
+  outline: none;
+}
+
+.btn-mic:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.btn-mic:hover:not(:disabled) {
+  background: var(--bg-soft-pill-hover);
+}
+
+.btn-mic.listening {
+  background: #9e3838;
+  color: #ffffff;
+  border-color: #9e3838;
+  box-shadow: 0 0 0 4px rgba(158, 56, 56, 0.2);
+}
+
 .btn-send {
   width: 38px;
   height: 38px;
@@ -1605,11 +1670,78 @@ body {
 .modal-card {
   width: 100%;
   max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
   background: var(--bg-card);
   border-radius: 16px;
   border: 1px solid var(--border);
   padding: 22px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+}
+
+.modal-card-wide {
+  max-width: 660px;
+}
+
+.chat-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.btn-help-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-soft-pill);
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-help-pill:hover {
+  background: var(--bg-soft-pill-hover);
+  border-color: var(--primary);
+}
+
+.voice-commands-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.voice-cmd-group {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.voice-cmd-group strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.88rem;
+  color: var(--primary);
+}
+
+.voice-cmd-group ul {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.82rem;
+  color: var(--text-main);
+}
+
+@media (max-width: 620px) {
+  .voice-commands-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .modal-card h3 {

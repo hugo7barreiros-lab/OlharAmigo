@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Olhar Amigo — Assistente de Rotinas, Autonomia e Visão</title>
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body data-theme="child">
   <!-- Cabeçalho Principal -->
@@ -266,7 +266,12 @@
           </div>
         </div>
 
-        <button id="clear-chat-btn" class="btn-link" type="button">Limpar</button>
+        <div class="chat-header-actions">
+          <button id="voice-help-btn" class="btn-help-pill" type="button" title="Ver exemplos de comandos de voz que podes dizer">
+            ❔ Comandos
+          </button>
+          <button id="clear-chat-btn" class="btn-link" type="button">Limpar</button>
+        </div>
       </div>
 
       <!-- Barra de Escolha Explícita: Respostas Fixas (Intents) vs Conversa Livre (IA) (Tutorial S4 Passo 6.4) -->
@@ -353,15 +358,26 @@
         </div>
       </div>
 
-      <!-- Barra de Envio (Clique e Enter) -->
+      <!-- Barra de Estado da Voz (aparece quando o microfone está a ouvir) -->
+      <div id="voice-status-bar" class="voice-status-bar hidden" role="status" aria-live="polite">
+        <span class="voice-dot" aria-hidden="true"></span>
+        <span id="voice-status-text">A ouvir em português... fala com calma (envia após 1,5s de silêncio)</span>
+        <button id="voice-cancel-btn" class="btn btn-outline btn-sm" type="button">Cancelar</button>
+      </div>
+
+      <!-- Barra de Envio (Clique, Enter e Microfone) -->
       <div class="chat-input-area">
         <input
           id="chat-input"
           type="text"
-          placeholder="Escreve aqui a tua dúvida ou pede um passo a passo..."
+          placeholder="Escreve ou carrega em Falar para usar comandos de voz..."
           autocomplete="off"
           aria-label="Mensagem para o Olhar Amigo"
         />
+        <button id="mic-btn" class="btn-mic" type="button" aria-pressed="false" title="Falar pelo microfone (envia após 1,5s de silêncio)">
+          <span aria-hidden="true">🎤</span>
+          <span id="mic-btn-label">Falar</span>
+        </button>
         <button id="send-btn" class="btn-send" type="button" aria-label="Enviar mensagem" title="Enviar mensagem">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="22" y1="2" x2="11" y2="13"></line>
@@ -412,6 +428,66 @@
       <div class="modal-actions">
         <button id="settings-close-btn" class="btn btn-outline" type="button">Fechar</button>
         <button id="settings-save-btn" class="btn btn-primary" type="button">Guardar Configurações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Guia de Comandos de Voz (Opção B) -->
+  <div id="voice-help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="voice-help-title">
+    <div class="modal-card modal-card-wide">
+      <h3 id="voice-help-title">🎤 O que posso dizer por voz?</h3>
+      <p class="modal-subtitle">
+        Carrega em <strong>Falar</strong>, diz o que queres com calma e aguarda 1,5 segundos. Podes falar naturalmente — aqui ficam alguns exemplos:
+      </p>
+
+      <div class="voice-commands-grid">
+        <div class="voice-cmd-group">
+          <strong>📷 Câmara e Visão</strong>
+          <ul>
+            <li>“Liga a câmara” / “Abre a câmara”</li>
+            <li>“Desliga a câmara” / “Para a câmara”</li>
+            <li>“Descreve a imagem com IA” / “O que vês?”</li>
+            <li>“Limpa a câmara” / “Apaga a imagem”</li>
+            <li>“Aumenta a confiança” / “Confiança a 70%”</li>
+          </ul>
+        </div>
+
+        <div class="voice-cmd-group">
+          <strong>✅ Missões e Rotinas</strong>
+          <ul>
+            <li>“Rotina da manhã” / “Preparar a mochila”</li>
+            <li>“Lanche e sair de casa” / “Área de trabalho”</li>
+            <li>“Mala de trabalho”</li>
+            <li>“O que falta na missão?”</li>
+            <li>“Reinicia a missão”</li>
+          </ul>
+        </div>
+
+        <div class="voice-cmd-group">
+          <strong>🌿 Calma, Som e Voz</strong>
+          <ul>
+            <li>“Preciso de calma” / “Abre o balão”</li>
+            <li>“Fecha o balão” / “Sair da calma”</li>
+            <li>“Desliga a música” / “Liga a música”</li>
+            <li>“Para a voz” / “Silêncio”</li>
+            <li>“Desliga o som” / “Liga a voz automática”</li>
+          </ul>
+        </div>
+
+        <div class="voice-cmd-group">
+          <strong>🧭 Modos e Aplicação</strong>
+          <ul>
+            <li>“Modo criança” / “Modo jovem adulto”</li>
+            <li>“Conversa livre” / “Respostas fixas”</li>
+            <li>“Limpa a conversa” / “Nova conversa”</li>
+            <li>“Abre as definições”</li>
+            <li>“Quero sair” (abre confirmação)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="voice-help-close-btn" class="btn btn-primary" type="button">Entendido</button>
       </div>
     </div>
   </div>

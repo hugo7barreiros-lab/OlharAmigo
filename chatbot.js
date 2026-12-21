@@ -11,6 +11,11 @@
   // Elementos DOM
   const chatMessagesEl = document.getElementById("chat-messages");
   const chatInputEl = document.getElementById("chat-input");
+  const micBtn = document.getElementById("mic-btn");
+  const micBtnLabel = document.getElementById("mic-btn-label");
+  const voiceStatusBarEl = document.getElementById("voice-status-bar");
+  const voiceStatusTextEl = document.getElementById("voice-status-text");
+  const voiceCancelBtn = document.getElementById("voice-cancel-btn");
   const sendBtn = document.getElementById("send-btn");
   const typingIndicatorEl = document.getElementById("typing-indicator");
 
@@ -45,6 +50,11 @@
   const settingsSaveBtn = document.getElementById("settings-save-btn");
   const settingsCloseBtn = document.getElementById("settings-close-btn");
 
+  // Modal de Guia de Comandos de Voz
+  const voiceHelpBtn = document.getElementById("voice-help-btn");
+  const voiceHelpModalEl = document.getElementById("voice-help-modal");
+  const voiceHelpCloseBtn = document.getElementById("voice-help-close-btn");
+
   // Modal e Ecrã de Saída
   const exitAppBtn = document.getElementById("exit-app-btn");
   const exitModalEl = document.getElementById("exit-modal");
@@ -63,6 +73,13 @@
   let calmMusicEnabled = true;
   let calmAudioCtx = null;
   let calmMasterGain = null;
+  let speakNextVisionReply = false;
+  let isListening = false;
+  let recognition = null;
+  let voiceSilenceTimer = null;
+  let voiceFinalText = "";
+  let voiceLatestText = "";
+  const VOICE_SILENCE_MS = 1500;
   let calmScheduledNodes = [];
 
   const STORAGE_KEY_API = "olhar_amigo_openrouter_key";
@@ -156,7 +173,7 @@
   }
 
   /* ---------- Renderização de Mensagens ---------- */
-  function addMessageToUI(sender, text, isError = false) {
+  function addMessageToUI(sender, text, isError = false, forceSpeak = false) {
     const wrapper = document.createElement("div");
     wrapper.className = `message ${isError ? "error" : sender}`;
 
@@ -246,7 +263,7 @@
     chatMessagesEl.appendChild(wrapper);
     chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
 
-    if (sender === "bot" && !isError && voiceEnabled) {
+    if (sender === "bot" && !isError && (voiceEnabled || forceSpeak)) {
       speakText(text, speechControls);
     }
   }
@@ -363,7 +380,8 @@
   }
 
   /* ---------- Envio de Mensagens (Decisão Intents vs LLM) ---------- */
-  async function handleSendMessage(customText = null) {
+  async function handleSendMessage(customText = null, options = {}) {
+    const forceSpeak = Boolean(options && options.forceSpeak);
     const text = (customText !== null ? customText : chatInputEl.value).trim();
     if (!text) return;
 
@@ -385,7 +403,7 @@
         const reply = getIntentResponse(text);
         conversationHistory.push({ role: "assistant", content: reply });
         showTyping(false);
-        addMessageToUI("bot", reply);
+        addMessageToUI("bot", reply, false, forceSpeak);
       }, 320);
       return;
     }
@@ -396,7 +414,7 @@
     try {
       const reply = await callOpenRouterLLM(text);
       conversationHistory.push({ role: "assistant", content: reply });
-      addMessageToUI("bot", reply);
+      addMessageToUI("bot", reply, false, forceSpeak);
     } catch (err) {
       console.error("Erro no Modo LLM:", err);
       addMessageToUI(
@@ -661,8 +679,17 @@
     }
   }
 
-  function setChatMode(newMode) {
-    if (chatMode === newMode) return;
+  function setChatMode(newMode, forceSpeak = false) {
+    if (chatMode === newMode) {
+      if (forceSpeak) {
+        speakAssistantFeedback(
+          newMode === "intents"
+            ? "Já estás no modo Respostas Fixas."
+            : "Já estás no modo Conversa Livre com IA."
+        );
+      }
+      return;
+    }
     chatMode = newMode;
 
     const isIntents = chatMode === "intents";
@@ -676,7 +703,9 @@
       "bot",
       isIntents
         ? "Escolheste Respostas Fixas (Intents): agora respondo de forma rápida, simples e sempre igual."
-        : "Escolheste Conversa Livre (IA): agora respondo de forma aberta usando a OpenRouter API."
+        : "Escolheste Conversa Livre (IA): agora respondo de forma aberta usando a OpenRouter API.",
+      false,
+      forceSpeak
     );
   }
 
@@ -721,7 +750,7 @@
     quickPromptsEl.appendChild(visionBtn);
   }
 
-  function setProfile(profile) {
+  function setProfile(profile, forceSpeak = false) {
     currentProfile = profile;
     updateProfileCard(profile);
     renderQuickPrompts(profile);
@@ -744,7 +773,9 @@
       "bot",
       profile === "child"
         ? "Perfil mudado para Criança (Escolar). Vamos organizar as tuas tarefas com calma!"
-        : "Perfil mudado para Jovem Adulto. Estou pronto para ajudar na tua rotina e autonomia."
+        : "Perfil mudado para Jovem Adulto. Estou pronto para ajudar na tua rotina e autonomia.",
+      false,
+      forceSpeak
     );
   }
 
@@ -758,7 +789,607 @@
     );
   }
 
+  /* ---------- Comandos de Voz & Microfone (Web Speech API - Gratuito) ---------- */
+  function speakAssistantFeedback(text, forceSpeak = true) {
+    conversationHistory.push({ role: "assistant", content: text });
+    addMessageToUI("bot", text, false, forceSpeak);
+  }
+
+  function updateCalmMusicButtonState() {
+    if (!calmMusicBtn) return;
+    calmMusicBtn.classList.toggle("active", calmMusicEnabled);
+    calmMusicBtn.setAttribute("aria-pressed", String(calmMusicEnabled));
+    calmMusicBtn.textContent = calmMusicEnabled ? "🔊 Música: ON" : "🔇 Música: OFF";
+  }
+
+  function setSoundEnabled(enabled) {
+    soundEnabled = Boolean(enabled);
+    toggleSoundBtn.classList.toggle("active", soundEnabled);
+    toggleSoundBtn.setAttribute("aria-pressed", String(soundEnabled));
+    toggleSoundBtn.textContent = soundEnabled ? "🔔 Som Suave: ON" : "🔕 Som Suave: OFF";
+    if (!soundEnabled) {
+      stopCalmMusic();
+    }
+  }
+
+  function setVoiceEnabled(enabled) {
+    voiceEnabled = Boolean(enabled);
+    toggleVoiceBtn.classList.toggle("active", voiceEnabled);
+    toggleVoiceBtn.setAttribute("aria-pressed", String(voiceEnabled));
+    toggleVoiceBtn.textContent = voiceEnabled ? "🗣️ Voz: ON" : "🗣️ Voz: OFF";
+    if (!voiceEnabled) {
+      stopAllSpeech();
+    }
+  }
+
+  function normalizeVoiceText(text) {
+    return normalizeText(text)
+      .replace(/[.,!?;:()"'«»]/g, " ")
+      .replace(/\bcameras?\b/g, "camara")
+      .replace(/\bfotografias?\b/g, "imagem")
+      .replace(/\bfotos?\b/g, "imagem")
+      .replace(/\bimagens\b/g, "imagem")
+      .replace(/\bi\s+a\b/g, "ia")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function hasAnyPhrase(text, phrases) {
+    return phrases.some((p) => text.includes(p));
+  }
+
+  function openVoiceHelpModal(fromVoice = false) {
+    if (voiceHelpModalEl) {
+      voiceHelpModalEl.classList.remove("hidden");
+    }
+    if (fromVoice) {
+      speakAssistantFeedback(
+        "Abri o guia de comandos de voz! Podes dizer coisas como: liga a câmara, descreve a imagem com IA, o que falta na missão, ou preciso de calma."
+      );
+    }
+  }
+
+  function processVoiceCommand(spokenText) {
+    const cleanText = (spokenText || "").trim();
+    if (!cleanText) return;
+    const norm = normalizeVoiceText(cleanText);
+
+    // 0. Ajuda / Guia de comandos
+    if (
+      hasAnyPhrase(norm, [
+        "o que posso dizer",
+        "comandos de voz",
+        "ajuda nos comandos",
+        "ajuda com comandos",
+        "quais sao os comandos",
+        "quais os comandos",
+        "lista de comandos",
+        "mostrar comandos"
+      ])
+    ) {
+      addMessageToUI("user", cleanText);
+      openVoiceHelpModal(true);
+      return;
+    }
+
+    // 1. Parar leitura imediata / silêncio
+    if (
+      hasAnyPhrase(norm, [
+        "parar voz",
+        "para a voz",
+        "para de falar",
+        "parar de falar",
+        "silencio",
+        "cala te",
+        "calado",
+        "interrompe a fala"
+      ])
+    ) {
+      addMessageToUI("user", cleanText);
+      stopAllSpeech();
+      return;
+    }
+
+    // 2. Ligar / Desligar Voz Automática e Som Suave
+    if (hasAnyPhrase(norm, ["voz automatica", "leitura automatica"]) || (norm.includes("voz") && hasAnyPhrase(norm, ["liga", "ativa", "desliga", "desativa"]))) {
+      addMessageToUI("user", cleanText);
+      const turnOff = hasAnyPhrase(norm, ["desliga", "desativa", "tira", "off"]);
+      setVoiceEnabled(!turnOff);
+      if (!turnOff) {
+        speakAssistantFeedback("Voz automática ligada! Agora vou ler todas as respostas em voz alta.");
+      }
+      return;
+    }
+
+    if (norm.includes("som") && !norm.includes("missao")) {
+      if (hasAnyPhrase(norm, ["desliga", "desativa", "tira", "sem som", "para o som"])) {
+        addMessageToUI("user", cleanText);
+        setSoundEnabled(false);
+        speakAssistantFeedback("Som suave desligado.");
+        return;
+      }
+      if (hasAnyPhrase(norm, ["liga", "ativa", "poe", "com som"])) {
+        addMessageToUI("user", cleanText);
+        setSoundEnabled(true);
+        speakAssistantFeedback("Som suave ligado!");
+        return;
+      }
+    }
+
+    // 3. Limpar conversa / chat
+    if (
+      hasAnyPhrase(norm, ["conversa", "chat", "mensagens"]) &&
+      hasAnyPhrase(norm, ["limpa", "apaga", "nova", "novo", "recomeca", "reinicia"])
+    ) {
+      startWelcomeConversation();
+      speakAssistantFeedback("Conversa limpa! Estou pronto para começar de novo.");
+      return;
+    }
+
+    // 4. Troca de perfil
+    if (
+      norm.includes("crianca") &&
+      hasAnyPhrase(norm, ["modo", "perfil", "muda", "mudar", "passa", "passar", "troca", "trocar", "escolhe"])
+    ) {
+      addMessageToUI("user", cleanText);
+      setProfile("child", true);
+      return;
+    }
+    if (
+      (norm.includes("adulto") || norm.includes("jovem")) &&
+      hasAnyPhrase(norm, ["modo", "perfil", "muda", "mudar", "passa", "passar", "troca", "trocar", "escolhe"])
+    ) {
+      addMessageToUI("user", cleanText);
+      setProfile("adult", true);
+      return;
+    }
+
+    // 5. Modo de resposta (Intents vs Conversa Livre IA)
+    if (hasAnyPhrase(norm, ["conversa livre", "modo ia", "usar ia", "modo livre", "inteligencia artificial"])) {
+      addMessageToUI("user", cleanText);
+      setChatMode("llm", true);
+      return;
+    }
+    if (hasAnyPhrase(norm, ["respostas fixas", "modo intents", "modo fixo", "respostas simples"])) {
+      addMessageToUI("user", cleanText);
+      setChatMode("intents", true);
+      return;
+    }
+
+    // 6. Controlo de Câmara e Visão (ordem: limpar -> desligar -> ligar -> descrever -> carregar -> confiança)
+    if (
+      hasAnyPhrase(norm, ["camara", "visao", "imagem", "tudo"]) &&
+      !norm.includes("missao") &&
+      !norm.includes("conversa") &&
+      hasAnyPhrase(norm, ["limpa", "apaga", "reset", "reinicia", "repoe"])
+    ) {
+      addMessageToUI("user", cleanText);
+      if (window.OlharAmigoVision && window.OlharAmigoVision.resetVisionPanel) {
+        window.OlharAmigoVision.resetVisionPanel();
+      }
+      speakAssistantFeedback("Área da câmara e imagem limpa! Podes começar de novo quando quiseres.");
+      return;
+    }
+
+    if (
+      norm.includes("camara") &&
+      hasAnyPhrase(norm, ["desliga", "para", "parar", "fecha", "fechar", "desativa"])
+    ) {
+      addMessageToUI("user", cleanText);
+      if (window.OlharAmigoVision && window.OlharAmigoVision.stopWebcam) {
+        window.OlharAmigoVision.stopWebcam();
+      }
+      speakAssistantFeedback("Câmara desligada com sucesso.");
+      return;
+    }
+
+    if (
+      norm.includes("camara") &&
+      hasAnyPhrase(norm, ["liga", "ativa", "abre", "abrir", "inicia", "poe", "comeca", "mostra"])
+    ) {
+      addMessageToUI("user", cleanText);
+      if (window.OlharAmigoVision && window.OlharAmigoVision.requestCameraStart) {
+        window.OlharAmigoVision.requestCameraStart();
+        speakAssistantFeedback("Vou abrir a câmara. Se aparecer o pedido de privacidade, confirma para continuar.");
+      } else {
+        speakAssistantFeedback("Não consegui aceder ao botão da câmara.");
+      }
+      return;
+    }
+
+    if (
+      hasAnyPhrase(norm, [
+        "o que ves",
+        "o que estas a ver",
+        "o que ve a camara",
+        "o que esta na imagem",
+        "o que aparece na imagem",
+        "descrever com ia",
+        "descreve com ia"
+      ]) ||
+      (hasAnyPhrase(norm, ["descreve", "descrever", "analisa", "analisar", "explica", "explicar", "le "]) &&
+        hasAnyPhrase(norm, ["imagem", "cena", "camara", "ecra", "isto"]))
+    ) {
+      addMessageToUI("user", cleanText);
+      if (window.OlharAmigoVision && window.OlharAmigoVision.describeSceneWithAI) {
+        speakNextVisionReply = true;
+        window.OlharAmigoVision.describeSceneWithAI();
+      } else {
+        speakAssistantFeedback("A função de descrever a imagem não está disponível.");
+      }
+      return;
+    }
+
+    if (
+      norm.includes("imagem") &&
+      hasAnyPhrase(norm, ["carrega", "envia", "escolhe", "abre", "seleciona"])
+    ) {
+      addMessageToUI("user", cleanText);
+      if (window.OlharAmigoVision && window.OlharAmigoVision.openImagePicker) {
+        window.OlharAmigoVision.openImagePicker();
+      }
+      speakAssistantFeedback(
+        "Tentei abrir a janela para escolheres uma imagem. Se o navegador não a abrir sozinho, carrega no botão Carregar Imagem."
+      );
+      return;
+    }
+
+    if (hasAnyPhrase(norm, ["confianca", "filtro"])) {
+      addMessageToUI("user", cleanText);
+      const pctMatch = norm.match(/\b(50|55|60|65|70|75|80|85|90)\b/);
+      let newVal = null;
+      if (window.OlharAmigoVision) {
+        if (pctMatch && window.OlharAmigoVision.setConfidencePercent) {
+          newVal = window.OlharAmigoVision.setConfidencePercent(Number(pctMatch[1]));
+        } else if (hasAnyPhrase(norm, ["maxima", "maximo"]) && window.OlharAmigoVision.setConfidencePercent) {
+          newVal = window.OlharAmigoVision.setConfidencePercent(90);
+        } else if (hasAnyPhrase(norm, ["minima", "minimo"]) && window.OlharAmigoVision.setConfidencePercent) {
+          newVal = window.OlharAmigoVision.setConfidencePercent(50);
+        } else if (hasAnyPhrase(norm, ["aumenta", "sobe", "mais", "alta", "alto"]) && window.OlharAmigoVision.adjustConfidencePercent) {
+          newVal = window.OlharAmigoVision.adjustConfidencePercent(10);
+        } else if (hasAnyPhrase(norm, ["diminui", "baixa", "desce", "menos"]) && window.OlharAmigoVision.adjustConfidencePercent) {
+          newVal = window.OlharAmigoVision.adjustConfidencePercent(-10);
+        }
+      }
+      if (newVal !== null) {
+        speakAssistantFeedback(`Filtro de confiança ajustado para ${newVal} por cento.`);
+      } else {
+        speakAssistantFeedback("Podes dizer confiança a 70 por cento, aumenta a confiança ou diminui a confiança.");
+      }
+      return;
+    }
+
+    // 7. Pausa Sensorial / Balão & Música
+    if (
+      hasAnyPhrase(norm, ["calma", "balao", "pausa", "respiracao"]) &&
+      hasAnyPhrase(norm, ["fecha", "sair", "sai", "tira", "termina", "acaba", "desliga"])
+    ) {
+      addMessageToUI("user", cleanText);
+      closeCalmBreathing();
+      speakAssistantFeedback("Fechei a pausa calma. Quando precisares de respirar outra vez, é só chamar!");
+      return;
+    }
+
+    if (
+      hasAnyPhrase(norm, [
+        "preciso de calma",
+        "abrir balao",
+        "abre o balao",
+        "pausa calma",
+        "pausa sensorial",
+        "respirar",
+        "estou nervos",
+        "estou agitad",
+        "sobrecarreg"
+      ])
+    ) {
+      addMessageToUI("user", cleanText);
+      openCalmBreathing();
+      speakAssistantFeedback("Abri o balão da calma. Vamos respirar devagar juntos.");
+      return;
+    }
+
+    if (norm.includes("musica")) {
+      if (hasAnyPhrase(norm, ["desliga", "para", "tira", "desativa", "sem musica"])) {
+        addMessageToUI("user", cleanText);
+        calmMusicEnabled = false;
+        updateCalmMusicButtonState();
+        stopCalmMusic();
+        speakAssistantFeedback("Música da calma desligada.");
+        return;
+      }
+      if (hasAnyPhrase(norm, ["liga", "toca", "ativa", "poe", "com musica"])) {
+        addMessageToUI("user", cleanText);
+        calmMusicEnabled = true;
+        updateCalmMusicButtonState();
+        if (calmCardEl && !calmCardEl.classList.contains("hidden")) {
+          playCalmPhaseMusic(currentBreathPhaseIdx);
+        }
+        speakAssistantFeedback("Música suave ligada.");
+        return;
+      }
+    }
+
+    // 8. Missões: consultar progresso, reiniciar ou selecionar
+    if (
+      hasAnyPhrase(norm, [
+        "o que falta na missao",
+        "que objetos faltam",
+        "quantos passos faltam",
+        "o que falta encontrar",
+        "como vai a missao",
+        "progresso da missao"
+      ]) ||
+      (norm.includes("falta") && (norm.includes("missao") || norm.includes("objeto") || norm.includes("passo")))
+    ) {
+      addMessageToUI("user", cleanText);
+      const status = window.OlharAmigoVision && window.OlharAmigoVision.getMissionStatus
+        ? window.OlharAmigoVision.getMissionStatus()
+        : null;
+      if (!status) {
+        speakAssistantFeedback("Não consegui verificar o estado da missão atual.");
+      } else if (status.missingItems.length === 0) {
+        speakAssistantFeedback(`Parabéns! Já completaste todos os ${status.total} passos da missão ${status.title}!`);
+      } else {
+        speakAssistantFeedback(
+          `Na missão ${status.title} já tens ${status.completedCount} de ${status.total} passos. Ainda falta encontrar: ${status.missingItems.join(", ")}.`
+        );
+      }
+      return;
+    }
+
+    if (
+      hasAnyPhrase(norm, ["missao", "passos", "lista", "checklist"]) &&
+      hasAnyPhrase(norm, ["reinicia", "recomeca", "limpa", "reset", "zera"])
+    ) {
+      addMessageToUI("user", cleanText);
+      const title = window.OlharAmigoVision && window.OlharAmigoVision.resetMissionProgress
+        ? window.OlharAmigoVision.resetMissionProgress()
+        : "";
+      speakAssistantFeedback(
+        title
+          ? `Missão ${title} reiniciada! Podes recomeçar com calma.`
+          : "Missão reiniciada com sucesso."
+      );
+      return;
+    }
+
+    // 9. Definições e Sair (com confirmação de segurança)
+    if (
+      hasAnyPhrase(norm, ["definicoes", "configuracoes", "modelos", "chave api"]) &&
+      hasAnyPhrase(norm, ["abre", "abrir", "mostra", "ver", "muda", "mudar"])
+    ) {
+      addMessageToUI("user", cleanText);
+      populateModelOptions();
+      apiKeyInputEl.value = localStorage.getItem(STORAGE_KEY_API) || "";
+      settingsModalEl.classList.remove("hidden");
+      speakAssistantFeedback("Abri as definições de API e modelos gratuitos.");
+      return;
+    }
+
+    if (
+      hasAnyPhrase(norm, [
+        "quero sair",
+        "sair do programa",
+        "sair da aplicacao",
+        "sair do olhar amigo",
+        "fechar programa",
+        "fechar aplicacao",
+        "encerrar programa"
+      ])
+    ) {
+      addMessageToUI("user", cleanText);
+      if (exitModalEl) {
+        exitModalEl.classList.remove("hidden");
+      }
+      speakAssistantFeedback("Abri a janela para sair. Se quiseres mesmo fechar o Olhar Amigo, carrega em Sim, Sair Agora.");
+      return;
+    }
+
+    // 10. Seleção direta de Missões por voz
+    let matchedMission = null;
+    if (norm.includes("rotina da manha") || norm.includes("rotina manha")) {
+      matchedMission = { profile: "child", id: "rotina_manha" };
+    } else if (norm.includes("mochila")) {
+      matchedMission = { profile: "child", id: "mochila" };
+    } else if (norm.includes("area de trabalho") || norm.includes("mesa de trabalho") || norm.includes("secretaria")) {
+      matchedMission = { profile: "adult", id: "area_trabalho" };
+    } else if (norm.includes("mala de trabalho") || norm.includes("mala trabalho") || norm.includes("pasta de trabalho")) {
+      matchedMission = { profile: "adult", id: "mala_trabalho" };
+    } else if (norm.includes("lanche") || norm.includes("sair de casa")) {
+      const targetProfile = norm.includes("adulto")
+        ? "adult"
+        : norm.includes("crianca")
+        ? "child"
+        : currentProfile;
+      matchedMission = {
+        profile: targetProfile,
+        id: targetProfile === "adult" ? "lanche_sair" : "lanche_sair_crianca"
+      };
+    }
+
+    if (matchedMission) {
+      if (currentProfile !== matchedMission.profile) {
+        setProfile(matchedMission.profile, false);
+      }
+      if (window.OlharAmigoVision && window.OlharAmigoVision.selectMission) {
+        window.OlharAmigoVision.selectMission(matchedMission.id);
+      }
+    }
+
+    // 11. Qualquer outro pedido vai para o chatbot e responde em voz alta
+    handleSendMessage(cleanText, { forceSpeak: true });
+  }
+
+  function updateMicUI(listening, statusMessage = "") {
+    isListening = listening;
+    if (micBtn) {
+      micBtn.classList.toggle("listening", listening);
+      micBtn.setAttribute("aria-pressed", String(listening));
+    }
+    if (micBtnLabel) {
+      micBtnLabel.textContent = listening ? "Ouvir..." : "Falar";
+    }
+    if (voiceStatusBarEl) {
+      voiceStatusBarEl.classList.toggle("hidden", !listening);
+    }
+    if (voiceStatusTextEl && statusMessage) {
+      voiceStatusTextEl.textContent = statusMessage;
+    }
+  }
+
+  function stopVoiceRecognition(shouldSend = false) {
+    clearTimeout(voiceSilenceTimer);
+    voiceSilenceTimer = null;
+
+    const textToSend = voiceLatestText.trim();
+    voiceFinalText = "";
+    voiceLatestText = "";
+    updateMicUI(false);
+
+    if (recognition) {
+      const activeRec = recognition;
+      recognition = null;
+      activeRec.onresult = null;
+      activeRec.onerror = null;
+      activeRec.onend = null;
+      try {
+        activeRec.stop();
+      } catch {
+        // Ignora se já tiver terminado
+      }
+    }
+
+    chatInputEl.value = "";
+
+    if (shouldSend && textToSend) {
+      processVoiceCommand(textToSend);
+    }
+  }
+
+  function startVoiceRecognition() {
+    const SpeechRecognitionAPI =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognitionAPI) {
+      addMessageToUI(
+        "bot",
+        "O microfone por voz não está disponível neste navegador. Para falar comigo, abre o Olhar Amigo no Google Chrome ou Microsoft Edge.",
+        true
+      );
+      return;
+    }
+
+    if (isListening) {
+      stopVoiceRecognition(Boolean(voiceLatestText.trim()));
+      return;
+    }
+
+    // Pausa qualquer leitura do bot antes de começar a ouvir o utilizador
+    stopAllSpeech();
+
+    voiceFinalText = "";
+    voiceLatestText = "";
+
+    const rec = new SpeechRecognitionAPI();
+    rec.lang = "pt-PT";
+    rec.continuous = true;
+    rec.interimResults = true;
+    recognition = rec;
+
+    updateMicUI(
+      true,
+      "A ouvir... Podes falar agora (envia após 1,5s de silêncio)."
+    );
+
+    rec.onresult = (event) => {
+      let interimTranscript = "";
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        const result = event.results[i];
+        const transcript = (result[0] && result[0].transcript) || "";
+        if (result.isFinal) {
+          voiceFinalText += `${transcript} `;
+        } else {
+          interimTranscript += transcript;
+        }
+      }
+
+      voiceLatestText = `${voiceFinalText}${interimTranscript}`.trim();
+      chatInputEl.value = voiceLatestText;
+
+      if (voiceLatestText) {
+        updateMicUI(
+          true,
+          `Ouvi: "${voiceLatestText}" (envia em 1,5s de silêncio...)`
+        );
+        clearTimeout(voiceSilenceTimer);
+        voiceSilenceTimer = setTimeout(() => {
+          stopVoiceRecognition(true);
+        }, VOICE_SILENCE_MS);
+      }
+    };
+
+    rec.onerror = (event) => {
+      const code = event && event.error;
+      if (code === "aborted") {
+        return;
+      }
+
+      stopVoiceRecognition(false);
+
+      if (code === "not-allowed" || code === "service-not-allowed") {
+        addMessageToUI(
+          "bot",
+          "Preciso de permissão para usar o microfone. Verifica o ícone do cadeado/microfone junto ao endereço do navegador.",
+          true
+        );
+      } else if (code === "no-speech") {
+        addMessageToUI(
+          "bot",
+          "Não ouvi nenhuma palavra desta vez. Carrega em Falar quando estiveres pronto!"
+        );
+      } else if (code === "audio-capture") {
+        addMessageToUI(
+          "bot",
+          "Não encontrei nenhum microfone ligado neste dispositivo.",
+          true
+        );
+      } else {
+        addMessageToUI(
+          "bot",
+          `Ocorreu um problema no microfone (${code || "erro desconhecido"}). Tenta novamente.`,
+          true
+        );
+      }
+    };
+
+    rec.onend = () => {
+      if (isListening) {
+        stopVoiceRecognition(Boolean(voiceLatestText.trim()));
+      }
+    };
+
+    try {
+      rec.start();
+    } catch (err) {
+      console.error("Erro ao iniciar microfone:", err);
+      stopVoiceRecognition(false);
+      addMessageToUI(
+        "bot",
+        "Não foi possível iniciar o microfone neste momento. Tenta novamente.",
+        true
+      );
+    }
+  }
+
   /* ---------- Event Listeners (Tutorial S4 Passo 3) ---------- */
+  if (micBtn) {
+    micBtn.addEventListener("click", startVoiceRecognition);
+  }
+
+  if (voiceCancelBtn) {
+    voiceCancelBtn.addEventListener("click", () => stopVoiceRecognition(false));
+  }
   sendBtn.addEventListener("click", () => handleSendMessage());
 
   chatInputEl.addEventListener("keydown", (e) => {
@@ -793,24 +1424,30 @@
   }
 
   toggleSoundBtn.addEventListener("click", () => {
-    soundEnabled = !soundEnabled;
-    toggleSoundBtn.classList.toggle("active", soundEnabled);
-    toggleSoundBtn.setAttribute("aria-pressed", String(soundEnabled));
-    toggleSoundBtn.textContent = soundEnabled ? "🔔 Som Suave: ON" : "🔕 Som Suave: OFF";
-    if (!soundEnabled) {
-      stopCalmMusic();
-    }
+    setSoundEnabled(!soundEnabled);
   });
 
   toggleVoiceBtn.addEventListener("click", () => {
-    voiceEnabled = !voiceEnabled;
-    toggleVoiceBtn.classList.toggle("active", voiceEnabled);
-    toggleVoiceBtn.setAttribute("aria-pressed", String(voiceEnabled));
-    toggleVoiceBtn.textContent = voiceEnabled ? "🗣️ Voz: ON" : "🗣️ Voz: OFF";
-    if (!voiceEnabled) {
-      stopAllSpeech();
-    }
+    setVoiceEnabled(!voiceEnabled);
   });
+
+  if (voiceHelpBtn && voiceHelpModalEl) {
+    voiceHelpBtn.addEventListener("click", () => openVoiceHelpModal(false));
+  }
+
+  if (voiceHelpCloseBtn && voiceHelpModalEl) {
+    voiceHelpCloseBtn.addEventListener("click", () => {
+      voiceHelpModalEl.classList.add("hidden");
+    });
+  }
+
+  if (voiceHelpModalEl) {
+    voiceHelpModalEl.addEventListener("click", (e) => {
+      if (e.target === voiceHelpModalEl) {
+        voiceHelpModalEl.classList.add("hidden");
+      }
+    });
+  }
 
   // Modal de Configurações API
   openSettingsBtn.addEventListener("click", () => {
@@ -850,6 +1487,7 @@
 
   if (exitConfirmBtn) {
     exitConfirmBtn.addEventListener("click", async () => {
+      stopVoiceRecognition(false);
       stopAllSpeech();
       closeCalmBreathing();
 
@@ -877,10 +1515,12 @@
     getSelectedModel,
     isSoundEnabled: () => soundEnabled,
     postVisionMessageToChat(text, isError = false) {
+      const forceSpeak = speakNextVisionReply;
+      speakNextVisionReply = false;
       if (!isError) {
         conversationHistory.push({ role: "assistant", content: text });
       }
-      addMessageToUI("bot", text, isError);
+      addMessageToUI("bot", text, isError, forceSpeak);
     }
   };
 
