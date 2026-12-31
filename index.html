@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Olhar Amigo — Assistente de Rotinas, Autonomia e Visão</title>
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body data-theme="child">
   <!-- Cabeçalho Principal -->
@@ -308,6 +308,12 @@
           <strong id="profile-card-title">Modo Criança Ativo</strong>
           <p id="profile-card-desc">Passos simples e claros para organizar a mochila e a secretária com tranquilidade.</p>
         </div>
+        <div id="voice-wave-pill" class="voice-wave-pill hidden" aria-live="polite">
+          <div class="voice-wave-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <span id="voice-wave-label" class="voice-wave-label">A falar...</span>
+        </div>
       </div>
 
       <!-- Widget Opcional de Respiração Guiada 4-4-4 -->
@@ -360,7 +366,9 @@
 
       <!-- Barra de Estado da Voz (aparece quando o microfone está a ouvir) -->
       <div id="voice-status-bar" class="voice-status-bar hidden" role="status" aria-live="polite">
-        <span class="voice-dot" aria-hidden="true"></span>
+        <div class="voice-wave-bars voice-wave-bars-sm" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
         <span id="voice-status-text">A ouvir em português... fala com calma (envia após 1,5s de silêncio)</span>
         <button id="voice-cancel-btn" class="btn btn-outline btn-sm" type="button">Cancelar</button>
       </div>

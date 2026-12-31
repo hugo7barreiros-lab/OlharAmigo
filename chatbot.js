@@ -32,6 +32,8 @@
   const profileIllustrationEl = document.getElementById("profile-illustration");
   const profileCardTitleEl = document.getElementById("profile-card-title");
   const profileCardDescEl = document.getElementById("profile-card-desc");
+  const voiceWavePillEl = document.getElementById("voice-wave-pill");
+  const voiceWaveLabelEl = document.getElementById("voice-wave-label");
 
   const openCalmBtn = document.getElementById("open-calm-btn");
   const closeCalmBtn = document.getElementById("close-calm-btn");
@@ -115,6 +117,24 @@
   /* ---------- Síntese de Voz com Pausar / Retomar / Parar (Passo 7) ---------- */
   let activeSpeechControls = null;
 
+  function setVoiceWaveState(mode) {
+    if (!voiceWavePillEl) return;
+    voiceWavePillEl.classList.remove("hidden", "speaking", "paused", "listening");
+
+    if (mode === "speaking") {
+      voiceWavePillEl.classList.add("speaking");
+      if (voiceWaveLabelEl) voiceWaveLabelEl.textContent = "A falar...";
+    } else if (mode === "paused") {
+      voiceWavePillEl.classList.add("speaking", "paused");
+      if (voiceWaveLabelEl) voiceWaveLabelEl.textContent = "Em pausa";
+    } else if (mode === "listening") {
+      voiceWavePillEl.classList.add("listening");
+      if (voiceWaveLabelEl) voiceWaveLabelEl.textContent = "A ouvir-te...";
+    } else {
+      voiceWavePillEl.classList.add("hidden");
+    }
+  }
+
   function stopAllSpeech() {
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
@@ -122,6 +142,9 @@
     if (activeSpeechControls) {
       activeSpeechControls.setState("idle");
       activeSpeechControls = null;
+    }
+    if (!isListening) {
+      setVoiceWaveState("idle");
     }
   }
 
@@ -148,26 +171,35 @@
     if (controls) {
       activeSpeechControls = controls;
       controls.setState("speaking");
-
-      utterance.onpause = () => {
-        if (activeSpeechControls === controls) controls.setState("paused");
-      };
-      utterance.onresume = () => {
-        if (activeSpeechControls === controls) controls.setState("speaking");
-      };
-      utterance.onend = () => {
-        if (activeSpeechControls === controls) {
-          controls.setState("idle");
-          activeSpeechControls = null;
-        }
-      };
-      utterance.onerror = () => {
-        if (activeSpeechControls === controls) {
-          controls.setState("idle");
-          activeSpeechControls = null;
-        }
-      };
     }
+    setVoiceWaveState("speaking");
+
+    utterance.onpause = () => {
+      if (controls && activeSpeechControls === controls) controls.setState("paused");
+      setVoiceWaveState("paused");
+    };
+    utterance.onresume = () => {
+      if (controls && activeSpeechControls === controls) controls.setState("speaking");
+      setVoiceWaveState("speaking");
+    };
+    utterance.onend = () => {
+      if (controls && activeSpeechControls === controls) {
+        controls.setState("idle");
+        activeSpeechControls = null;
+      }
+      if (!isListening) {
+        setVoiceWaveState("idle");
+      }
+    };
+    utterance.onerror = () => {
+      if (controls && activeSpeechControls === controls) {
+        controls.setState("idle");
+        activeSpeechControls = null;
+      }
+      if (!isListening) {
+        setVoiceWaveState("idle");
+      }
+    };
 
     window.speechSynthesis.speak(utterance);
   }
@@ -239,9 +271,11 @@
         if (window.speechSynthesis.paused) {
           window.speechSynthesis.resume();
           speechControls.setState("speaking");
+          setVoiceWaveState("speaking");
         } else if (window.speechSynthesis.speaking) {
           window.speechSynthesis.pause();
           speechControls.setState("paused");
+          setVoiceWaveState("paused");
         } else {
           stopAllSpeech();
         }
@@ -1235,6 +1269,11 @@
     }
     if (voiceStatusTextEl && statusMessage) {
       voiceStatusTextEl.textContent = statusMessage;
+    }
+    if (listening) {
+      setVoiceWaveState("listening");
+    } else if (!("speechSynthesis" in window && window.speechSynthesis.speaking)) {
+      setVoiceWaveState("idle");
     }
   }
 

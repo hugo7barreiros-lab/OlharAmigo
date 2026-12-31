@@ -1142,6 +1142,7 @@ body {
 /* Cartão de Perfil Ativo */
 .active-profile-card {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 11px 13px;
@@ -1250,6 +1251,11 @@ body {
   }
 }
 
+.profile-card-copy {
+  flex: 1;
+  min-width: 170px;
+}
+
 .profile-card-copy strong {
   display: block;
   font-size: 0.9rem;
@@ -1259,6 +1265,90 @@ body {
   margin: 2px 0 0;
   font-size: 0.8rem;
   color: var(--text-muted);
+}
+
+/* Ondas visuais suaves (A ouvir / A falar) */
+.voice-wave-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-left: auto;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.voice-wave-pill.speaking {
+  background: var(--bg-soft-pill);
+  border: 1px solid var(--done-border);
+  color: var(--primary);
+}
+
+.voice-wave-pill.listening {
+  background: #fbeaea;
+  border: 1px solid #e6b8b8;
+  color: #9e3838;
+}
+
+.voice-wave-bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+}
+
+.voice-wave-bars span {
+  display: block;
+  width: 3.5px;
+  height: 100%;
+  border-radius: 999px;
+  background: currentColor;
+  transform: scaleY(0.32);
+  transform-origin: center;
+  animation: softVoiceWave 1.25s infinite ease-in-out;
+}
+
+.voice-wave-bars span:nth-child(1) { animation-delay: 0s; }
+.voice-wave-bars span:nth-child(2) { animation-delay: 0.2s; }
+.voice-wave-bars span:nth-child(3) { animation-delay: 0.4s; }
+.voice-wave-bars span:nth-child(4) { animation-delay: 0.15s; }
+.voice-wave-bars span:nth-child(5) { animation-delay: 0.32s; }
+
+.voice-wave-bars-sm {
+  height: 15px;
+  color: #9e3838;
+  flex-shrink: 0;
+}
+
+.voice-wave-bars-sm span {
+  width: 3px;
+}
+
+.voice-wave-pill.paused .voice-wave-bars span {
+  animation-play-state: paused;
+  transform: scaleY(0.35);
+  opacity: 0.65;
+}
+
+@keyframes softVoiceWave {
+  0%, 100% {
+    transform: scaleY(0.28);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-wave-bars span {
+    animation: none;
+    transform: scaleY(0.6);
+  }
 }
 
 /* Widget de Respiração Guiada */
