@@ -1952,6 +1952,67 @@ body {
   animation: rewardPopIn 0.35s ease-out;
 }
 
+.reward-card.adult-theme {
+  background: linear-gradient(155deg, #ffffff 0%, #eef3fc 52%, #e8eefb 100%);
+  border-color: #b3c5ec;
+  box-shadow: 0 18px 46px rgba(36, 62, 120, 0.22);
+}
+
+.reward-card.adult-theme .reward-title {
+  color: #243e78;
+}
+
+.reward-card.adult-theme .reward-subtitle {
+  color: #3d4e73;
+}
+
+.reward-card.adult-theme .reward-auto-track {
+  background: #dce5f7;
+}
+
+.reward-card.adult-theme .reward-auto-fill {
+  background: linear-gradient(90deg, #3b5b8c, #4d8dd6, #52a88b);
+}
+
+.reward-adult-emoji {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  margin: 8px auto 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #dce5f7 68%, #cbd8f4 100%);
+  border: 3px solid #b3c5ec;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 24px rgba(36, 62, 120, 0.14);
+}
+
+.thumbs-emoji {
+  font-size: 5.5rem;
+  line-height: 1;
+  display: inline-block;
+  transform-origin: 45% 75%;
+  animation: thumbsCoolWave 0.75s infinite ease-in-out alternate;
+  user-select: none;
+}
+
+.adult-sparkle {
+  position: absolute;
+  font-size: 1.5rem;
+  animation: rewardSparklePulse 1.5s infinite ease-in-out;
+}
+
+.adult-sparkle-1 {
+  top: 20px;
+  right: 20px;
+}
+
+.adult-sparkle-2 {
+  bottom: 22px;
+  left: 20px;
+  animation-delay: 0.45s;
+}
+
 .reward-mascot {
   width: 215px;
   height: 195px;
@@ -2057,6 +2118,11 @@ body {
   100% { opacity: 1; transform: scale(1.12); }
 }
 
+@keyframes thumbsCoolWave {
+  0% { transform: scale(0.95) rotate(-8deg); }
+  100% { transform: scale(1.08) rotate(8deg); }
+}
+
 @keyframes rewardSparklePulse {
   0%, 100% { opacity: 0.55; }
   50% { opacity: 1; }
@@ -2094,7 +2160,9 @@ body {
   .clap-hand-right,
   .clap-burst,
   .reward-sparkle,
-  .confetti-piece {
+  .confetti-piece,
+  .thumbs-emoji,
+  .adult-sparkle {
     animation: none;
   }
 }

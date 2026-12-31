@@ -596,15 +596,26 @@
       calmAudioCtx = new AudioContextClass();
     }
     if (calmAudioCtx.state === "suspended") {
-      calmAudioCtx.resume();
+      calmAudioCtx.resume().catch(() => {});
     }
     if (!calmMasterGain) {
       calmMasterGain = calmAudioCtx.createGain();
-      calmMasterGain.gain.setValueAtTime(1, calmAudioCtx.currentTime);
-      calmMasterGain.connect(calmAudioCtx.destination);
+      calmMasterGain.gain.setValueAtTime(1.35, calmAudioCtx.currentTime);
+
+      const compressor = calmAudioCtx.createDynamicsCompressor();
+      compressor.threshold.setValueAtTime(-4, calmAudioCtx.currentTime);
+      compressor.knee.setValueAtTime(10, calmAudioCtx.currentTime);
+      compressor.ratio.setValueAtTime(6, calmAudioCtx.currentTime);
+      compressor.attack.setValueAtTime(0.005, calmAudioCtx.currentTime);
+      compressor.release.setValueAtTime(0.18, calmAudioCtx.currentTime);
+
+      calmMasterGain.connect(compressor);
+      compressor.connect(calmAudioCtx.destination);
     }
     return calmAudioCtx;
   }
+
+  document.addEventListener("pointerdown", ensureCalmAudio, { passive: true });
 
   function stopCalmMusic() {
     if (calmAudioCtx && calmMasterGain) {
@@ -627,21 +638,24 @@
     }, 200);
   }
 
-  function playCalmTone(ctx, freq, startTime, duration, peakGain) {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(freq, startTime);
+  function playCalmStarSparkles(ctx, startTime, stars) {
+    stars.forEach((s) => {
+      const t0 = startTime + s.offset;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(s.freq, t0);
 
-    gain.gain.setValueAtTime(0.0001, startTime);
-    gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.22);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(s.gain, t0 + 0.035);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + s.dur);
 
-    osc.connect(gain);
-    gain.connect(calmMasterGain);
-    osc.start(startTime);
-    osc.stop(startTime + duration + 0.05);
-    calmScheduledNodes.push(osc);
+      osc.connect(g);
+      g.connect(calmMasterGain);
+      osc.start(t0);
+      osc.stop(t0 + s.dur + 0.05);
+      calmScheduledNodes.push(osc);
+    });
   }
 
   function playCalmPhaseMusic(phaseIdx) {
@@ -651,25 +665,43 @@
     const ctx = ensureCalmAudio();
     if (!ctx || !calmMasterGain) return;
 
-    const now = ctx.currentTime;
-    calmMasterGain.gain.cancelScheduledValues(now);
-    calmMasterGain.gain.setValueAtTime(1, now);
+    const startStars = () => {
+      if (!calmMusicEnabled || !soundEnabled || calmCardEl.classList.contains("hidden")) {
+        return;
+      }
+      const now = ctx.currentTime;
+      calmMasterGain.gain.cancelScheduledValues(now);
+      calmMasterGain.gain.setValueAtTime(1.35, now);
 
-    if (phaseIdx === 0) {
-      // Inspira (4s): notas suaves a subir (Sol4 -> Si4 -> Ré5 -> Sol5) — audíveis e quentes
-      [392.0, 493.88, 587.33, 783.99].forEach((freq, i) => {
-        playCalmTone(ctx, freq, now + i * 0.92, 1.9, 0.22);
-      });
-    } else if (phaseIdx === 1) {
-      // Mantém (4s): acorde calmo sustentado em fundo (Sol4 + Si4 + Ré5)
-      [392.0, 493.88, 587.33].forEach((freq) => {
-        playCalmTone(ctx, freq, now + 0.05, 3.85, 0.12);
-      });
+      if (phaseIdx === 0) {
+        // Inspira (4s): estrelas cristalinas a subir suavemente
+        playCalmStarSparkles(ctx, now, [
+          { freq: 1318.51, offset: 0.15, dur: 1.15, gain: 0.25 }, // Mi6
+          { freq: 1567.98, offset: 1.05, dur: 1.15, gain: 0.27 }, // Sol6
+          { freq: 1975.53, offset: 1.95, dur: 1.20, gain: 0.28 }, // Si6
+          { freq: 2349.32, offset: 2.85, dur: 1.25, gain: 0.25 }  // Ré7
+        ]);
+      } else if (phaseIdx === 1) {
+        // Mantém (4s): brilhos espaciais suaves lá no alto
+        playCalmStarSparkles(ctx, now, [
+          { freq: 1975.53, offset: 0.70, dur: 1.35, gain: 0.19 }, // Si6
+          { freq: 1567.98, offset: 2.20, dur: 1.40, gain: 0.18 }  // Sol6
+        ]);
+      } else {
+        // Expira (4s): estrelas cristalinas a descer devagar
+        playCalmStarSparkles(ctx, now, [
+          { freq: 2349.32, offset: 0.15, dur: 1.20, gain: 0.24 }, // Ré7
+          { freq: 1975.53, offset: 1.05, dur: 1.20, gain: 0.26 }, // Si6
+          { freq: 1567.98, offset: 1.95, dur: 1.25, gain: 0.24 }, // Sol6
+          { freq: 1318.51, offset: 2.85, dur: 1.30, gain: 0.21 }  // Mi6
+        ]);
+      }
+    };
+
+    if (ctx.state === "suspended") {
+      ctx.resume().then(startStars).catch(() => {});
     } else {
-      // Expira (4s): notas suaves a descer (Sol5 -> Ré5 -> Si4 -> Sol4)
-      [783.99, 587.33, 493.88, 392.0].forEach((freq, i) => {
-        playCalmTone(ctx, freq, now + i * 0.92, 2.0, 0.21);
-      });
+      startStars();
     }
   }
 

@@ -46,8 +46,11 @@
   const rgpdAcceptBtn = document.getElementById("rgpd-accept-btn");
   const rgpdCancelBtn = document.getElementById("rgpd-cancel-btn");
 
-  // Modal de Recompensa Gigante (Modo Criança)
+  // Modal de Recompensa Gigante (Modo Criança & Modo Jovem Adulto)
   const childRewardModalEl = document.getElementById("child-reward-modal");
+  const rewardCardEl = document.getElementById("reward-card");
+  const rewardMascotChildEl = document.getElementById("reward-mascot-child");
+  const rewardMascotAdultEl = document.getElementById("reward-mascot-adult");
   const childRewardMissionEl = document.getElementById("child-reward-mission-name");
   const childRewardTimerBarEl = document.getElementById("child-reward-timer-bar");
   const childRewardCloseBtn = document.getElementById("child-reward-close-btn");
@@ -73,6 +76,7 @@
   let activeMissionId = data.missions[0].id;
   let missionProgress = {};
   let audioCtx = null;
+  let visionCompressor = null;
   let rewardMasterGain = null;
   let rewardScheduledNodes = [];
   let rewardSpeechTimer = null;
@@ -99,6 +103,15 @@
     }
     if (audioCtx.state === "suspended") {
       audioCtx.resume().catch(() => {});
+    }
+    if (!visionCompressor) {
+      visionCompressor = audioCtx.createDynamicsCompressor();
+      visionCompressor.threshold.setValueAtTime(-4, audioCtx.currentTime);
+      visionCompressor.knee.setValueAtTime(10, audioCtx.currentTime);
+      visionCompressor.ratio.setValueAtTime(6, audioCtx.currentTime);
+      visionCompressor.attack.setValueAtTime(0.005, audioCtx.currentTime);
+      visionCompressor.release.setValueAtTime(0.18, audioCtx.currentTime);
+      visionCompressor.connect(audioCtx.destination);
     }
     return audioCtx;
   }
@@ -195,32 +208,32 @@
         }
         if (!rewardMasterGain) {
           rewardMasterGain = ctxAudio.createGain();
-          rewardMasterGain.connect(ctxAudio.destination);
+          rewardMasterGain.connect(visionCompressor || ctxAudio.destination);
         }
 
         const now = ctxAudio.currentTime;
         rewardMasterGain.gain.cancelScheduledValues(now);
-        // Mantém a música audível por baixo (~55%) enquanto diz "Parabéns! Conseguiste!" e sobe suavemente depois
-        rewardMasterGain.gain.setValueAtTime(0.55, now);
-        rewardMasterGain.gain.setValueAtTime(0.55, now + 1.85);
-        rewardMasterGain.gain.linearRampToValueAtTime(0.85, now + 2.35);
+        // Mantém a música bem audível (~95%) enquanto diz "Parabéns! Conseguiste!" e sobe depois para 145%
+        rewardMasterGain.gain.setValueAtTime(0.95, now);
+        rewardMasterGain.gain.setValueAtTime(0.95, now + 1.85);
+        rewardMasterGain.gain.linearRampToValueAtTime(1.45, now + 2.35);
 
-        // Melodia alegre e suave de celebração (~3,6s, tom de Dó maior tipo caixa de música/xilofone)
+        // Melodia alegre de celebração (~3,6s, tom de Dó maior tipo caixa de música/xilofone)
         const melody = [
-          { f: 523.25, t: 0.0, d: 0.24, g: 0.16, type: "triangle" },  // Dó5
-          { f: 659.25, t: 0.18, d: 0.24, g: 0.16, type: "triangle" }, // Mi5
-          { f: 783.99, t: 0.36, d: 0.28, g: 0.17, type: "triangle" }, // Sol5
-          { f: 1046.5, t: 0.56, d: 0.55, g: 0.19, type: "triangle" }, // Dó6
-          { f: 783.99, t: 1.05, d: 0.26, g: 0.15, type: "triangle" }, // Sol5
-          { f: 880.0, t: 1.28, d: 0.26, g: 0.16, type: "triangle" },  // Lá5
-          { f: 987.77, t: 1.52, d: 0.28, g: 0.16, type: "triangle" }, // Si5
-          { f: 1046.5, t: 1.78, d: 0.85, g: 0.2, type: "triangle" },  // Dó6
-          { f: 783.99, t: 2.48, d: 0.26, g: 0.14, type: "triangle" }, // Sol5
-          { f: 1046.5, t: 2.74, d: 1.05, g: 0.19, type: "triangle" }, // Dó6 final
-          // Base harmónica quente e suave
-          { f: 261.63, t: 0.0, d: 1.5, g: 0.09, type: "sine" },       // Dó4
-          { f: 392.0, t: 1.5, d: 1.1, g: 0.09, type: "sine" },        // Sol4
-          { f: 523.25, t: 2.6, d: 1.2, g: 0.1, type: "sine" }         // Dó5
+          { f: 523.25, t: 0.0, d: 0.24, g: 0.52, type: "triangle" },  // Dó5
+          { f: 659.25, t: 0.18, d: 0.24, g: 0.52, type: "triangle" }, // Mi5
+          { f: 783.99, t: 0.36, d: 0.28, g: 0.55, type: "triangle" }, // Sol5
+          { f: 1046.5, t: 0.56, d: 0.55, g: 0.60, type: "triangle" }, // Dó6
+          { f: 783.99, t: 1.05, d: 0.26, g: 0.50, type: "triangle" }, // Sol5
+          { f: 880.0, t: 1.28, d: 0.26, g: 0.52, type: "triangle" },  // Lá5
+          { f: 987.77, t: 1.52, d: 0.28, g: 0.54, type: "triangle" }, // Si5
+          { f: 1046.5, t: 1.78, d: 0.85, g: 0.62, type: "triangle" }, // Dó6
+          { f: 783.99, t: 2.48, d: 0.26, g: 0.50, type: "triangle" }, // Sol5
+          { f: 1046.5, t: 2.74, d: 1.05, g: 0.60, type: "triangle" }, // Dó6 final
+          // Base harmónica quente e audível
+          { f: 261.63, t: 0.0, d: 1.5, g: 0.34, type: "sine" },       // Dó4
+          { f: 392.0, t: 1.5, d: 1.1, g: 0.34, type: "sine" },        // Sol4
+          { f: 523.25, t: 2.6, d: 1.2, g: 0.38, type: "sine" }        // Dó5
         ];
 
         melody.forEach((n) => {
@@ -273,15 +286,15 @@
 
           const osc = ctxAudio.createOscillator();
           const gain = ctxAudio.createGain();
-          osc.type = "sine";
+          osc.type = "triangle";
           osc.frequency.setValueAtTime(freq, startTime);
 
           gain.gain.setValueAtTime(0.0001, startTime);
-          gain.gain.linearRampToValueAtTime(0.13, startTime + 0.06);
+          gain.gain.linearRampToValueAtTime(0.62, startTime + 0.05);
           gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
 
           osc.connect(gain);
-          gain.connect(ctxAudio.destination);
+          gain.connect(visionCompressor || ctxAudio.destination);
           osc.start(startTime);
           osc.stop(startTime + duration + 0.05);
         });
@@ -345,13 +358,25 @@
     }
   }
 
-  function showChildMissionReward(missionTitle) {
+  function showChildMissionReward(missionTitle, missionProfile = null) {
     const profile =
-      window.OlharAmigoBridge && window.OlharAmigoBridge.getProfile
+      missionProfile ||
+      (window.OlharAmigoBridge && window.OlharAmigoBridge.getProfile
         ? window.OlharAmigoBridge.getProfile()
-        : "child";
-    if (profile !== "child" || !childRewardModalEl) {
+        : "child");
+    if (!childRewardModalEl) {
       return;
+    }
+
+    const isAdult = profile === "adult";
+    if (rewardCardEl) {
+      rewardCardEl.classList.toggle("adult-theme", isAdult);
+    }
+    if (rewardMascotChildEl) {
+      rewardMascotChildEl.classList.toggle("hidden", isAdult);
+    }
+    if (rewardMascotAdultEl) {
+      rewardMascotAdultEl.classList.toggle("hidden", !isAdult);
     }
 
     if (childRewardMissionEl) {
@@ -557,10 +582,10 @@
     if (newlyFound) {
       const allDone = mission.items.every((item) => Boolean(missionProgress[item.id]));
       renderMission();
-      if (allDone && mission.profile === "child") {
-        showChildMissionReward(mission.title);
+      if (allDone) {
+        showChildMissionReward(mission.title, mission.profile);
       } else {
-        playGentleChime(allDone);
+        playGentleChime(false);
       }
     }
   }
