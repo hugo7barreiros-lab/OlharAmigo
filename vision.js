@@ -75,6 +75,8 @@
   let audioCtx = null;
   let rewardMasterGain = null;
   let rewardScheduledNodes = [];
+  let rewardSpeechTimer = null;
+  let rewardSpeechUtterance = null;
 
   /* ---------- Utilitários de Tradução e Cores ---------- */
   function translateCocoClass(className) {
@@ -104,6 +106,18 @@
   document.addEventListener("pointerdown", ensureVisionAudioCtx, { passive: true });
 
   function stopChildCelebrationMusic() {
+    if (rewardSpeechTimer) {
+      clearTimeout(rewardSpeechTimer);
+      rewardSpeechTimer = null;
+    }
+    if (rewardSpeechUtterance && "speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignora
+      }
+      rewardSpeechUtterance = null;
+    }
     if (audioCtx && rewardMasterGain) {
       const now = audioCtx.currentTime;
       rewardMasterGain.gain.cancelScheduledValues(now);
@@ -121,6 +135,47 @@
           // Já parado
         }
       });
+    }, 180);
+  }
+
+  function speakChildCelebrationPraise() {
+    if (!window.OlharAmigoBridge || !window.OlharAmigoBridge.isSoundEnabled()) {
+      return;
+    }
+    if (!("speechSynthesis" in window)) return;
+
+    rewardSpeechTimer = setTimeout(() => {
+      rewardSpeechTimer = null;
+      if (childRewardModalEl && childRewardModalEl.classList.contains("hidden")) {
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance("Parabéns! Conseguiste!");
+        utter.lang = "pt-PT";
+        utter.rate = 0.96;
+        utter.pitch = 1.08;
+        utter.volume = 1;
+
+        const voices = window.speechSynthesis.getVoices();
+        const ptVoice =
+          voices.find((v) => v.lang.toLowerCase() === "pt-pt") ||
+          voices.find((v) => v.lang.toLowerCase().startsWith("pt"));
+        if (ptVoice) {
+          utter.voice = ptVoice;
+        }
+
+        rewardSpeechUtterance = utter;
+        utter.onend = () => {
+          if (rewardSpeechUtterance === utter) rewardSpeechUtterance = null;
+        };
+        utter.onerror = () => {
+          if (rewardSpeechUtterance === utter) rewardSpeechUtterance = null;
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (err) {
+        console.warn("Não foi possível reproduzir a voz de parabéns:", err);
+      }
     }, 180);
   }
 
@@ -145,7 +200,10 @@
 
         const now = ctxAudio.currentTime;
         rewardMasterGain.gain.cancelScheduledValues(now);
-        rewardMasterGain.gain.setValueAtTime(1, now);
+        // Mantém a música audível por baixo (~55%) enquanto diz "Parabéns! Conseguiste!" e sobe suavemente depois
+        rewardMasterGain.gain.setValueAtTime(0.55, now);
+        rewardMasterGain.gain.setValueAtTime(0.55, now + 1.85);
+        rewardMasterGain.gain.linearRampToValueAtTime(0.85, now + 2.35);
 
         // Melodia alegre e suave de celebração (~3,6s, tom de Dó maior tipo caixa de música/xilofone)
         const melody = [
@@ -311,6 +369,7 @@
 
     childRewardModalEl.classList.remove("hidden");
     playChildCelebrationMusic();
+    speakChildCelebrationPraise();
 
     if (rewardAutoCloseTimer) {
       clearTimeout(rewardAutoCloseTimer);
