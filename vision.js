@@ -46,6 +46,13 @@
   const rgpdAcceptBtn = document.getElementById("rgpd-accept-btn");
   const rgpdCancelBtn = document.getElementById("rgpd-cancel-btn");
 
+  // Modal de Recompensa Gigante (Modo Criança)
+  const childRewardModalEl = document.getElementById("child-reward-modal");
+  const childRewardMissionEl = document.getElementById("child-reward-mission-name");
+  const childRewardTimerBarEl = document.getElementById("child-reward-timer-bar");
+  const childRewardCloseBtn = document.getElementById("child-reward-close-btn");
+  let rewardAutoCloseTimer = null;
+
   // Estado interno
   let cocoModel = null;
   let mediaStream = null;
@@ -66,6 +73,8 @@
   let activeMissionId = data.missions[0].id;
   let missionProgress = {};
   let audioCtx = null;
+  let rewardMasterGain = null;
+  let rewardScheduledNodes = [];
 
   /* ---------- Utilitários de Tradução e Cores ---------- */
   function translateCocoClass(className) {
@@ -79,44 +88,152 @@
     return data.categoryColors[category] || data.categoryColors.outro;
   }
 
-  /* ---------- Efeito Sonoro Suave tipo Harpa (Web Audio API) ---------- */
+  /* ---------- Efeito Sonoro Suave e Música de Festa (Web Audio API) ---------- */
+  function ensureVisionAudioCtx() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    if (!audioCtx) {
+      audioCtx = new AudioContextClass();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  document.addEventListener("pointerdown", ensureVisionAudioCtx, { passive: true });
+
+  function stopChildCelebrationMusic() {
+    if (audioCtx && rewardMasterGain) {
+      const now = audioCtx.currentTime;
+      rewardMasterGain.gain.cancelScheduledValues(now);
+      rewardMasterGain.gain.setValueAtTime(rewardMasterGain.gain.value, now);
+      rewardMasterGain.gain.linearRampToValueAtTime(0.0001, now + 0.15);
+    }
+    const nodes = rewardScheduledNodes.slice();
+    rewardScheduledNodes = [];
+    setTimeout(() => {
+      nodes.forEach((osc) => {
+        try {
+          osc.stop();
+          osc.disconnect();
+        } catch {
+          // Já parado
+        }
+      });
+    }, 180);
+  }
+
+  function playChildCelebrationMusic() {
+    if (!window.OlharAmigoBridge || !window.OlharAmigoBridge.isSoundEnabled()) {
+      return;
+    }
+    try {
+      const ctxAudio = ensureVisionAudioCtx();
+      if (!ctxAudio) return;
+
+      stopChildCelebrationMusic();
+
+      const startSequence = () => {
+        if (childRewardModalEl && childRewardModalEl.classList.contains("hidden")) {
+          return;
+        }
+        if (!rewardMasterGain) {
+          rewardMasterGain = ctxAudio.createGain();
+          rewardMasterGain.connect(ctxAudio.destination);
+        }
+
+        const now = ctxAudio.currentTime;
+        rewardMasterGain.gain.cancelScheduledValues(now);
+        rewardMasterGain.gain.setValueAtTime(1, now);
+
+        // Melodia alegre e suave de celebração (~3,6s, tom de Dó maior tipo caixa de música/xilofone)
+        const melody = [
+          { f: 523.25, t: 0.0, d: 0.24, g: 0.16, type: "triangle" },  // Dó5
+          { f: 659.25, t: 0.18, d: 0.24, g: 0.16, type: "triangle" }, // Mi5
+          { f: 783.99, t: 0.36, d: 0.28, g: 0.17, type: "triangle" }, // Sol5
+          { f: 1046.5, t: 0.56, d: 0.55, g: 0.19, type: "triangle" }, // Dó6
+          { f: 783.99, t: 1.05, d: 0.26, g: 0.15, type: "triangle" }, // Sol5
+          { f: 880.0, t: 1.28, d: 0.26, g: 0.16, type: "triangle" },  // Lá5
+          { f: 987.77, t: 1.52, d: 0.28, g: 0.16, type: "triangle" }, // Si5
+          { f: 1046.5, t: 1.78, d: 0.85, g: 0.2, type: "triangle" },  // Dó6
+          { f: 783.99, t: 2.48, d: 0.26, g: 0.14, type: "triangle" }, // Sol5
+          { f: 1046.5, t: 2.74, d: 1.05, g: 0.19, type: "triangle" }, // Dó6 final
+          // Base harmónica quente e suave
+          { f: 261.63, t: 0.0, d: 1.5, g: 0.09, type: "sine" },       // Dó4
+          { f: 392.0, t: 1.5, d: 1.1, g: 0.09, type: "sine" },        // Sol4
+          { f: 523.25, t: 2.6, d: 1.2, g: 0.1, type: "sine" }         // Dó5
+        ];
+
+        melody.forEach((n) => {
+          const osc = ctxAudio.createOscillator();
+          const gain = ctxAudio.createGain();
+          const startAt = now + n.t;
+          osc.type = n.type;
+          osc.frequency.setValueAtTime(n.f, startAt);
+
+          gain.gain.setValueAtTime(0.0001, startAt);
+          gain.gain.linearRampToValueAtTime(n.g, startAt + 0.035);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startAt + n.d);
+
+          osc.connect(gain);
+          gain.connect(rewardMasterGain);
+          osc.start(startAt);
+          osc.stop(startAt + n.d + 0.05);
+          rewardScheduledNodes.push(osc);
+        });
+      };
+
+      if (ctxAudio.state === "suspended") {
+        ctxAudio.resume().then(startSequence).catch(() => {});
+      } else {
+        startSequence();
+      }
+    } catch (err) {
+      console.warn("Não foi possível reproduzir a música de festa:", err);
+    }
+  }
+
   function playGentleChime(isMissionComplete = false) {
     if (!window.OlharAmigoBridge || !window.OlharAmigoBridge.isSoundEnabled()) {
       return;
     }
     try {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContextClass();
+      const ctxAudio = ensureVisionAudioCtx();
+      if (!ctxAudio) return;
+
+      const triggerChime = () => {
+        const now = ctxAudio.currentTime;
+        // Arpejo calmo de harpa (~1.5s por objeto, ~1.9s ao completar a missão)
+        const notes = isMissionComplete
+          ? [392.0, 493.88, 587.33, 783.99] // Sol4 -> Si4 -> Ré5 -> Sol5
+          : [392.0, 493.88, 587.33];        // Sol4 -> Si4 -> Ré5
+
+        notes.forEach((freq, idx) => {
+          const startTime = now + idx * 0.22;
+          const duration = idx === notes.length - 1 ? 1.15 : 0.95;
+
+          const osc = ctxAudio.createOscillator();
+          const gain = ctxAudio.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, startTime);
+
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.linearRampToValueAtTime(0.13, startTime + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+          osc.connect(gain);
+          gain.connect(ctxAudio.destination);
+          osc.start(startTime);
+          osc.stop(startTime + duration + 0.05);
+        });
+      };
+
+      if (ctxAudio.state === "suspended") {
+        ctxAudio.resume().then(triggerChime).catch(() => {});
+      } else {
+        triggerChime();
       }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
-
-      const now = audioCtx.currentTime;
-      // Arpejo calmo de harpa (~1.5s por objeto, ~1.9s ao completar a missão)
-      const notes = isMissionComplete
-        ? [392.0, 493.88, 587.33, 783.99] // Sol4 -> Si4 -> Ré5 -> Sol5
-        : [392.0, 493.88, 587.33];        // Sol4 -> Si4 -> Ré5
-
-      notes.forEach((freq, idx) => {
-        const startTime = now + idx * 0.22;
-        const duration = idx === notes.length - 1 ? 1.15 : 0.95;
-
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, startTime);
-
-        gain.gain.setValueAtTime(0.0001, startTime);
-        gain.gain.linearRampToValueAtTime(0.13, startTime + 0.06);
-        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(startTime);
-        osc.stop(startTime + duration + 0.05);
-      });
     } catch (err) {
       console.warn("Não foi possível reproduzir o som suave:", err);
     }
@@ -159,7 +276,52 @@
     }
   }
 
+  function hideChildMissionReward() {
+    if (rewardAutoCloseTimer) {
+      clearTimeout(rewardAutoCloseTimer);
+      rewardAutoCloseTimer = null;
+    }
+    stopChildCelebrationMusic();
+    if (childRewardModalEl) {
+      childRewardModalEl.classList.add("hidden");
+    }
+  }
+
+  function showChildMissionReward(missionTitle) {
+    const profile =
+      window.OlharAmigoBridge && window.OlharAmigoBridge.getProfile
+        ? window.OlharAmigoBridge.getProfile()
+        : "child";
+    if (profile !== "child" || !childRewardModalEl) {
+      return;
+    }
+
+    if (childRewardMissionEl) {
+      const cleanTitle = (missionTitle || "").replace(/[\u{1F300}-\u{1FAFF}]/gu, "").trim();
+      childRewardMissionEl.textContent = cleanTitle
+        ? `Completaste a missão: ${cleanTitle}!`
+        : "Completaste toda a missão!";
+    }
+
+    if (childRewardTimerBarEl) {
+      childRewardTimerBarEl.style.animation = "none";
+      void childRewardTimerBarEl.offsetWidth;
+      childRewardTimerBarEl.style.animation = "";
+    }
+
+    childRewardModalEl.classList.remove("hidden");
+    playChildCelebrationMusic();
+
+    if (rewardAutoCloseTimer) {
+      clearTimeout(rewardAutoCloseTimer);
+    }
+    rewardAutoCloseTimer = setTimeout(() => {
+      hideChildMissionReward();
+    }, 4000);
+  }
+
   function selectMission(missionId) {
+    hideChildMissionReward();
     activeMissionId = missionId;
     missionSelectEl.value = missionId;
     missionProgress = {};
@@ -335,8 +497,12 @@
 
     if (newlyFound) {
       const allDone = mission.items.every((item) => Boolean(missionProgress[item.id]));
-      playGentleChime(allDone);
       renderMission();
+      if (allDone && mission.profile === "child") {
+        showChildMissionReward(mission.title);
+      } else {
+        playGentleChime(allDone);
+      }
     }
   }
 
@@ -536,6 +702,7 @@
   }
 
   function resetVisionPanel() {
+    hideChildMissionReward();
     hasUploadedImage = false;
     imgEl.onload = null;
     imgEl.removeAttribute("src");
@@ -894,6 +1061,18 @@
     rgpdModalEl.classList.add("hidden");
   });
 
+  if (childRewardCloseBtn) {
+    childRewardCloseBtn.addEventListener("click", hideChildMissionReward);
+  }
+
+  if (childRewardModalEl) {
+    childRewardModalEl.addEventListener("click", (e) => {
+      if (e.target === childRewardModalEl) {
+        hideChildMissionReward();
+      }
+    });
+  }
+
   confidenceSlider.addEventListener("input", (e) => {
     const pct = Number(e.target.value);
     minConfidence = pct / 100;
@@ -941,6 +1120,7 @@
   }
 
   function resetMissionProgress() {
+    hideChildMissionReward();
     missionProgress = {};
     renderMission();
     const mission = data.missions.find((m) => m.id === activeMissionId) || data.missions[0];

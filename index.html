@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Olhar Amigo — Assistente de Rotinas, Autonomia e Visão</title>
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
 <body data-theme="child">
   <!-- Cabeçalho Principal -->
@@ -542,6 +542,102 @@
           <span>Sim, Sair Agora</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Recompensa Visual Gigante (apenas Modo Criança ao concluir missão, fecha após 4s) -->
+  <div id="child-reward-modal" class="reward-backdrop hidden" role="status" aria-live="polite" aria-labelledby="child-reward-title">
+    <div class="reward-confetti-layer" aria-hidden="true">
+      <span class="confetti-piece" style="--x: 6%; --d: 0s; --t: 3.1s; --c: #DE6B6B; --r: 220deg;"></span>
+      <span class="confetti-piece" style="--x: 13%; --d: 0.35s; --t: 3.5s; --c: #E29A46; --r: -240deg;"></span>
+      <span class="confetti-piece" style="--x: 20%; --d: 0.15s; --t: 2.9s; --c: #48A677; --r: 280deg;"></span>
+      <span class="confetti-piece" style="--x: 28%; --d: 0.55s; --t: 3.3s; --c: #4D8DD6; --r: -200deg;"></span>
+      <span class="confetti-piece" style="--x: 35%; --d: 0.2s; --t: 3.6s; --c: #8A6CC9; --r: 260deg;"></span>
+      <span class="confetti-piece" style="--x: 42%; --d: 0.45s; --t: 3.0s; --c: #E6A94D; --r: -260deg;"></span>
+      <span class="confetti-piece" style="--x: 50%; --d: 0.1s; --t: 3.4s; --c: #52A88B; --r: 210deg;"></span>
+      <span class="confetti-piece" style="--x: 58%; --d: 0.5s; --t: 2.85s; --c: #DE6B6B; --r: -220deg;"></span>
+      <span class="confetti-piece" style="--x: 65%; --d: 0.25s; --t: 3.55s; --c: #4D8DD6; --r: 250deg;"></span>
+      <span class="confetti-piece" style="--x: 72%; --d: 0.6s; --t: 3.15s; --c: #8A6CC9; --r: -270deg;"></span>
+      <span class="confetti-piece" style="--x: 79%; --d: 0.08s; --t: 3.25s; --c: #E29A46; --r: 230deg;"></span>
+      <span class="confetti-piece" style="--x: 86%; --d: 0.4s; --t: 3.05s; --c: #48A677; --r: -250deg;"></span>
+      <span class="confetti-piece" style="--x: 93%; --d: 0.18s; --t: 3.45s; --c: #DE6B6B; --r: 270deg;"></span>
+      <span class="confetti-piece" style="--x: 10%; --d: 0.75s; --t: 3.1s; --c: #4D8DD6; --r: 190deg;"></span>
+      <span class="confetti-piece" style="--x: 24%; --d: 0.85s; --t: 2.95s; --c: #8A6CC9; --r: -210deg;"></span>
+      <span class="confetti-piece" style="--x: 54%; --d: 0.7s; --t: 3.2s; --c: #E29A46; --r: 240deg;"></span>
+      <span class="confetti-piece" style="--x: 76%; --d: 0.8s; --t: 3.0s; --c: #52A88B; --r: -230deg;"></span>
+      <span class="confetti-piece" style="--x: 90%; --d: 0.65s; --t: 3.3s; --c: #4D8DD6; --r: 220deg;"></span>
+    </div>
+    <div class="reward-card">
+      <div class="reward-mascot" aria-hidden="true">
+        <svg viewBox="0 0 220 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="reward-halo-grad" x1="15%" y1="10%" x2="85%" y2="90%">
+              <stop offset="0%" stop-color="#FCE2E2" />
+              <stop offset="28%" stop-color="#FDF1D6" />
+              <stop offset="56%" stop-color="#DCF5E8" />
+              <stop offset="82%" stop-color="#DCEBFA" />
+              <stop offset="100%" stop-color="#EAE2FA" />
+            </linearGradient>
+          </defs>
+
+          <!-- Halo suave pastel -->
+          <circle cx="110" cy="100" r="88" fill="url(#reward-halo-grad)" stroke="#B7DEC7" stroke-width="3" />
+
+          <!-- Estrelinhas suaves -->
+          <g class="reward-sparkle">
+            <path d="M36 52 L39 59 L46 62 L39 65 L36 72 L33 65 L26 62 L33 59 Z" fill="#E6A94D" />
+            <path d="M182 48 L185 54 L191 57 L185 60 L182 66 L179 60 L173 57 L179 54 Z" fill="#52A88B" />
+            <circle cx="42" cy="138" r="4.5" fill="#7C9EE2" opacity="0.8" />
+            <circle cx="178" cy="134" r="4.5" fill="#DE7D7D" opacity="0.8" />
+          </g>
+
+          <!-- Corpo -->
+          <path d="M62 182 C67 142 84 128 110 128 C136 128 153 142 158 182 Z" fill="#1E8A7E" />
+
+          <!-- Cabeça simpática animada -->
+          <g class="reward-head-bob">
+            <circle cx="110" cy="82" r="36" fill="#F9C9A7" />
+            <path d="M74 75 C76 50 91 37 110 37 C129 37 144 50 146 75 C138 62 126 57 110 57 C94 57 82 62 74 75 Z" fill="#7A4E32" />
+            <circle cx="96" cy="82" r="4.5" fill="#2A201B" />
+            <circle cx="124" cy="82" r="4.5" fill="#2A201B" />
+            <circle cx="97.8" cy="80.2" r="1.4" fill="#FFFFFF" />
+            <circle cx="125.8" cy="80.2" r="1.4" fill="#FFFFFF" />
+            <circle cx="87" cy="91" r="5" fill="#F39B83" opacity="0.55" />
+            <circle cx="133" cy="91" r="5" fill="#F39B83" opacity="0.55" />
+            <path d="M97 98 C103 107 117 107 123 98" stroke="#8F4B35" stroke-width="3.6" stroke-linecap="round" />
+          </g>
+
+          <!-- Raios suaves de aplauso ao centro -->
+          <g class="clap-burst">
+            <line x1="110" y1="126" x2="110" y2="116" stroke="#E29A46" stroke-width="3.2" stroke-linecap="round" />
+            <line x1="99" y1="130" x2="91" y2="122" stroke="#E29A46" stroke-width="3" stroke-linecap="round" />
+            <line x1="121" y1="130" x2="129" y2="122" stroke="#E29A46" stroke-width="3" stroke-linecap="round" />
+          </g>
+
+          <!-- Mão esquerda a bater palmas -->
+          <g class="clap-hand-left">
+            <path d="M64 162 C70 150 82 142 94 140" stroke="#187368" stroke-width="11" stroke-linecap="round" />
+            <ellipse cx="97" cy="143" rx="12" ry="15" transform="rotate(-18 97 143)" fill="#F9C9A7" stroke="#DDA37E" stroke-width="2" />
+          </g>
+
+          <!-- Mão direita a bater palmas -->
+          <g class="clap-hand-right">
+            <path d="M156 162 C150 150 138 142 126 140" stroke="#187368" stroke-width="11" stroke-linecap="round" />
+            <ellipse cx="123" cy="143" rx="12" ry="15" transform="rotate(18 123 143)" fill="#F9C9A7" stroke="#DDA37E" stroke-width="2" />
+          </g>
+        </svg>
+      </div>
+
+      <h2 id="child-reward-title" class="reward-title">PARABÉNS!</h2>
+      <p id="child-reward-mission-name" class="reward-subtitle">Conseguiste completar toda a missão!</p>
+
+      <div class="reward-auto-track" aria-hidden="true">
+        <div id="child-reward-timer-bar" class="reward-auto-fill"></div>
+      </div>
+
+      <button id="child-reward-close-btn" class="btn btn-primary reward-btn" type="button">
+        Continuar
+      </button>
     </div>
   </div>
 
