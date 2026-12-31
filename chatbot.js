@@ -333,7 +333,7 @@
     // Fallback claro quando nenhuma intent corresponde (Passo 7)
     return currentProfile === "child"
       ? "Ainda não conheço essa pergunta nas respostas rápidas. Tenta clicar num dos botões acima ou muda para o 'Modo IA' no topo para conversarmos sobre tudo!"
-      : "Essa questão não está nas respostas fixas (Modo Intents). Podes usar os atalhos acima ou ativar o 'Modo IA (OpenRouter)' no topo para uma resposta personalizada.";
+      : "Essa questão não está nas respostas fixas. Podes usar os atalhos acima ou ativar a 'Conversa Livre (IA)' no topo para uma resposta personalizada.";
   }
 
   /* ---------- Modo LLM via OpenRouter API (Tutorial S4 Passo 6.3) ---------- */
@@ -453,7 +453,7 @@
       console.error("Erro no Modo LLM:", err);
       addMessageToUI(
         "bot",
-        `Não foi possível obter resposta da IA (${err.message}). Podes verificar a ligação/chave ou alternar para o Modo Intents.`,
+        `Não foi possível obter resposta da IA (${err.message}). Podes verificar a ligação/chave ou alternar para Respostas Fixas.`,
         true
       );
     } finally {
@@ -736,7 +736,7 @@
     addMessageToUI(
       "bot",
       isIntents
-        ? "Escolheste Respostas Fixas (Intents): agora respondo de forma rápida, simples e sempre igual."
+        ? "Escolheste Respostas Fixas: agora respondo de forma rápida, simples e sempre igual."
         : "Escolheste Conversa Livre (IA): agora respondo de forma aberta usando a OpenRouter API.",
       false,
       forceSpeak
@@ -819,7 +819,7 @@
     conversationHistory = [];
     addMessageToUI(
       "bot",
-      "Olá! Sou o Olhar Amigo.\nNo topo do chat podes escolher entre 'Respostas Fixas (Intents)' ou 'Conversa Livre (IA)'.\nÀ esquerda podes ativar a câmara ou carregar uma imagem para completar missões visuais!"
+      "Olá! Sou o Olhar Amigo.\nNo topo do chat podes escolher entre 'Respostas Fixas' ou 'Conversa Livre (IA)'.\nÀ esquerda podes ativar a câmara ou carregar uma imagem para completar missões visuais!"
     );
   }
 

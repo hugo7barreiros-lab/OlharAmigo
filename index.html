@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Olhar Amigo — Assistente de Rotinas, Autonomia e Visão</title>
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body data-theme="child">
   <!-- Cabeçalho Principal -->
@@ -284,7 +284,7 @@
             aria-pressed="true"
             title="Respostas rápidas, simples e sempre iguais (sem gastar internet/API)"
           >
-            ⚡ Respostas Fixas (Intents)
+            ⚡ Respostas Fixas
           </button>
           <button
             id="mode-llm-btn"
@@ -321,13 +321,27 @@
         <div class="calm-visual">
           <div id="breath-balloon" class="breath-balloon">
             <svg viewBox="0 0 80 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="calm-balloon-rainbow" x1="12%" y1="6%" x2="88%" y2="94%">
+                  <stop offset="0%" stop-color="#DE6B6B" />
+                  <stop offset="25%" stop-color="#E29A46" />
+                  <stop offset="50%" stop-color="#48A677" />
+                  <stop offset="75%" stop-color="#4D8DD6" />
+                  <stop offset="100%" stop-color="#8A6CC9" />
+                </linearGradient>
+                <linearGradient id="calm-string-rainbow" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#8A6CC9" />
+                  <stop offset="50%" stop-color="#4D8DD6" />
+                  <stop offset="100%" stop-color="#E29A46" />
+                </linearGradient>
+              </defs>
               <path
                 d="M40 74 C59 74 72 57 72 37 C72 18 58 4 40 4 C22 4 8 18 8 37 C8 57 21 74 40 74 Z"
-                fill="currentColor"
+                fill="url(#calm-balloon-rainbow)"
               />
-              <ellipse cx="26" cy="22" rx="6" ry="11" transform="rotate(-22 26 22)" fill="#FFFFFF" opacity="0.22" />
-              <polygon points="36,74 44,74 40,80" fill="currentColor" />
-              <path d="M40 80 C37 85 43 89 40 94" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.7" />
+              <ellipse cx="26" cy="22" rx="6" ry="11" transform="rotate(-22 26 22)" fill="#FFFFFF" opacity="0.26" />
+              <polygon points="36,74 44,74 40,80" fill="#7D69C8" />
+              <path d="M40 80 C37 85 43 89 40 94" stroke="url(#calm-string-rainbow)" stroke-width="2.1" stroke-linecap="round" opacity="0.92" />
             </svg>
             <div id="breath-circle" class="breath-label">
               <strong>Inspira</strong>
