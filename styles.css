@@ -195,20 +195,20 @@ body {
 }
 
 .profile-avatar {
-  width: 40px;
-  height: 40px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   overflow: hidden;
   display: grid;
   place-items: center;
   flex-shrink: 0;
   background: #ffffff;
-  border: 2px solid rgba(255, 255, 255, 0.8);
+  border: 2px solid rgba(255, 255, 255, 0.85);
 }
 
 .profile-avatar svg {
-  width: 40px;
-  height: 40px;
+  width: 100%;
+  height: 100%;
   display: block;
 }
 
@@ -478,9 +478,10 @@ body {
 /* Ícone Olhar Visual / Logótipo com fundo arco-íris mais colorido + olho vivo (Opções A + B) */
 .brand-icon.vision-eye-badge,
 .panel-icon.vision-eye-badge {
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
+  width: 64px;
+  height: 64px;
+  padding: 3px;
+  border-radius: 15px;
   background: linear-gradient(
     135deg,
     #ff8fa3 0%,
@@ -497,19 +498,33 @@ body {
 }
 
 .brand-icon.vision-eye-badge {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+  width: 70px;
+  height: 70px;
+  border-radius: 16px;
 }
 
-.brand-icon.vision-eye-badge svg {
-  width: 26px;
-  height: 26px;
-}
-
+.brand-icon.vision-eye-badge svg,
 .vision-eye-badge svg {
-  width: 24px;
-  height: 24px;
+  width: 100%;
+  height: 100%;
+}
+
+.ribbon-sway {
+  transform-box: fill-box;
+  transform-origin: center 80%;
+  animation: ribbonGentleSway 3.8s infinite ease-in-out;
+}
+
+.hand-wave-left {
+  transform-box: fill-box;
+  transform-origin: right center;
+  animation: waveLeft 2.4s infinite ease-in-out;
+}
+
+.hand-wave-right {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: waveRight 2.4s infinite ease-in-out;
 }
 
 .eye-blink-group {
@@ -533,6 +548,21 @@ body {
   50% { background-position: 100% 50%; }
 }
 
+@keyframes ribbonGentleSway {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-2px) rotate(1.5deg); }
+}
+
+@keyframes waveLeft {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-12deg); }
+}
+
+@keyframes waveRight {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(12deg); }
+}
+
 @keyframes eyeCalmBlink {
   0%, 90%, 100% { transform: scaleY(1); }
   94% { transform: scaleY(0.12); }
@@ -551,6 +581,9 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .vision-eye-badge,
+  .ribbon-sway,
+  .hand-wave-left,
+  .hand-wave-right,
   .eye-blink-group,
   .eye-iris,
   .vision-eye-badge.cam-live {
@@ -921,9 +954,9 @@ body {
 }
 
 .mission-picto {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
   overflow: hidden;
   flex-shrink: 0;
   display: grid;
@@ -931,8 +964,8 @@ body {
 }
 
 .mission-picto svg {
-  width: 34px;
-  height: 34px;
+  width: 46px;
+  height: 46px;
   display: block;
   transform-origin: center bottom;
   animation: pictoGentleRock 3.6s infinite ease-in-out;
@@ -1683,20 +1716,35 @@ body {
 }
 
 .btn-mic {
-  height: 38px;
-  padding: 0 12px;
-  border: 1px solid var(--done-border);
-  border-radius: 9px;
-  background: var(--bg-soft-pill);
-  color: var(--primary);
-  font-size: 0.83rem;
-  font-weight: 700;
+  height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid #86c7ba;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #ffe5e8 0%, #fff4cf 34%, #dcf7ec 68%, #dceeff 100%);
+  background-size: 140% 140%;
+  color: #144d46;
+  font-size: 0.9rem;
+  font-weight: 800;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 7px;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+  box-shadow: 0 2px 8px rgba(20, 92, 84, 0.1);
+  animation: micBgDrift 8s infinite ease-in-out;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.mic-icon-svg {
+  width: 23px;
+  height: 23px;
+  flex-shrink: 0;
+}
+
+.mic-tilt-anim {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: micGentleTilt 2.8s infinite ease-in-out;
 }
 
 .btn-mic:focus {
@@ -1709,21 +1757,40 @@ body {
 }
 
 .btn-mic:hover:not(:disabled) {
-  background: var(--bg-soft-pill-hover);
+  filter: brightness(0.98);
+  transform: translateY(-1px);
 }
 
 .btn-mic.listening {
-  background: #9e3838;
+  background: linear-gradient(135deg, #b83d3d, #d45b5b);
   color: #ffffff;
   border-color: #9e3838;
-  box-shadow: 0 0 0 4px rgba(158, 56, 56, 0.2);
+  box-shadow: 0 0 0 4px rgba(184, 61, 61, 0.22);
+  animation: none;
+}
+
+@keyframes micBgDrift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes micGentleTilt {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(5deg) translateY(-1px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-mic,
+  .mic-tilt-anim {
+    animation: none;
+  }
 }
 
 .btn-send {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border: none;
-  border-radius: 9px;
+  border-radius: 11px;
   background: var(--primary);
   color: var(--primary-text);
   display: grid;

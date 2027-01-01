@@ -473,62 +473,84 @@
         "Passos simples e claros para a rotina da manhã, mochila e organização com tranquilidade.";
       profileIllustrationEl.innerHTML = `
         <svg viewBox="0 0 112 78" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Quarto acolhedor -->
-          <rect width="112" height="78" fill="#FBF8EF"/>
-          <rect x="0" y="0" width="22" height="60" fill="#E6F2EE"/>
-          <polygon class="scene-sun" points="16,4 44,54 16,54" fill="#FFF3D1"/>
-          <rect x="18" y="0" width="12" height="60" fill="#88BEB4" opacity="0.45"/>
-          <!-- Prateleira com livros -->
-          <rect x="34" y="16" width="32" height="3.5" rx="1.5" fill="#C99A6B"/>
-          <rect x="38" y="7" width="4" height="9" rx="1" fill="#D47A5B"/>
-          <rect x="43" y="8" width="4" height="8" rx="1" fill="#5D929E"/>
-          <rect x="48" y="6" width="4" height="10" rx="1" fill="#E2B86B"/>
-          <rect x="57" y="9" width="6" height="7" rx="1.5" fill="#C97C5D"/>
-          <circle cx="60" cy="7.5" r="3" fill="#4D8A70"/>
+          <defs>
+            <linearGradient id="child-room-rainbow" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFF0EB"/>
+              <stop offset="35%" stop-color="#FFF8DF"/>
+              <stop offset="70%" stop-color="#E7F9F1"/>
+              <stop offset="100%" stop-color="#EAF2FF"/>
+            </linearGradient>
+          </defs>
+          <!-- Quarto acolhedor e colorido -->
+          <rect width="112" height="78" fill="url(#child-room-rainbow)"/>
+          <rect x="0" y="0" width="22" height="60" fill="#BFE8FA"/>
+          <polygon class="scene-sun" points="16,4 46,54 16,54" fill="#FFE89E" opacity="0.65"/>
+          <rect x="18" y="0" width="11" height="60" fill="#6EC2BD" opacity="0.55"/>
+          <!-- Banderola colorida -->
+          <path d="M68 2 Q88 12 108 2" stroke="#9AA5B1" stroke-width="0.9" fill="none"/>
+          <polygon points="74,4 79,5 76,10" fill="#FF7B89"/>
+          <polygon points="84,6 89,6 86.5,11.5" fill="#FFD15C"/>
+          <polygon points="94,5 99,4 97,9.5" fill="#4DB8A8"/>
+          <!-- Prateleira com livros coloridos -->
+          <rect x="33" y="16" width="33" height="3.5" rx="1.5" fill="#C98A52"/>
+          <rect x="36" y="7" width="4.5" height="9" rx="1" fill="#F05D5E"/>
+          <rect x="42" y="8" width="4.5" height="8" rx="1" fill="#3B82F6"/>
+          <rect x="48" y="6" width="4.5" height="10" rx="1" fill="#F5B731"/>
+          <rect x="57" y="9" width="6" height="7" rx="1.5" fill="#E67E5A"/>
+          <circle cx="60" cy="7" r="3.2" fill="#38A169"/>
           <!-- Menina à esquerda -->
           <g class="scene-breathe">
-            <path d="M18 56C18 46 23 42 30 42C37 42 40 46 40 56" fill="#7AC2B3"/>
-            <circle cx="29" cy="31" r="8.5" fill="#323846"/>
-            <circle cx="29.5" cy="32.5" r="6.8" fill="#F5C7A5"/>
-            <path d="M22.5 31C23.5 26.5 27 25 31 25C34.5 25 36.2 27.5 36.2 31C34 28.8 31.5 28 28.5 28.5C26 29 24 29.8 22.5 31Z" fill="#323846"/>
+            <path d="M17 56C17 45.5 22.5 41.5 29.5 41.5C36.5 41.5 40 45.5 40 56" fill="#FF7B89" stroke="#24313D" stroke-width="1"/>
+            <path d="M24 42.5C26.5 45 31.5 45 34 42.5" stroke="#FFE066" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="29" cy="31" r="8.6" fill="#3A3648"/>
+            <circle cx="29.3" cy="32.2" r="7" fill="#FFD4B2" stroke="#24313D" stroke-width="0.9"/>
+            <path d="M22.3 30.8C23.3 26.2 27 24.8 31 24.8C34.5 24.8 36.2 27.3 36.2 30.8C34 28.5 31.5 27.8 28.5 28.2C26 28.8 24 29.5 22.3 30.8Z" fill="#3A3648"/>
             <g class="scene-eye">
-              <circle cx="27.2" cy="32.5" r="0.95" fill="#2A201B"/>
-              <circle cx="32" cy="32.5" r="0.95" fill="#2A201B"/>
+              <circle cx="26.8" cy="32.2" r="1.8" fill="#FFFFFF" stroke="#24313D" stroke-width="0.7"/>
+              <circle cx="27" cy="32.3" r="1" fill="#24313D"/>
+              <circle cx="31.8" cy="32.2" r="1.8" fill="#FFFFFF" stroke="#24313D" stroke-width="0.7"/>
+              <circle cx="32" cy="32.3" r="1" fill="#24313D"/>
             </g>
-            <path d="M28 35.4C29 36.2 30.8 36.2 31.6 35.4" stroke="#9B5640" stroke-width="1.1" stroke-linecap="round"/>
+            <circle cx="24.5" cy="34.6" r="1.2" fill="#FF8FA3" opacity="0.75"/>
+            <circle cx="34.1" cy="34.6" r="1.2" fill="#FF8FA3" opacity="0.75"/>
+            <path d="M27.6 35.6C28.8 36.7 30.4 36.7 31.4 35.6" stroke="#8F3D2E" stroke-width="1.2" stroke-linecap="round"/>
           </g>
           <!-- Menino à direita -->
           <g class="scene-breathe">
-            <path d="M72 56C72 46 77 42 84 42C91 42 94 46 94 56" fill="#E3EDF2"/>
-            <path d="M74 47H92M73 51H93" stroke="#6B93A8" stroke-width="1.4"/>
-            <circle cx="83" cy="32" r="7" fill="#F9CAA7"/>
-            <path d="M75.5 30.5C76 24.8 79.5 22.5 83.5 22.5C87.5 22.5 90.8 25 90.8 30.5C88.5 27.8 85.8 27 82.8 27.2C80 27.4 77.5 28.5 75.5 30.5Z" fill="#A57B56"/>
+            <path d="M72 56C72 45.5 77 41.5 84 41.5C91 41.5 94 45.5 94 56" fill="#3B82F6" stroke="#24313D" stroke-width="1"/>
+            <path d="M74 47H92M73 51H93" stroke="#FFE066" stroke-width="1.6"/>
+            <circle cx="83" cy="32" r="7.2" fill="#FFD4B2" stroke="#24313D" stroke-width="0.9"/>
+            <path d="M75.5 30.5C76 24.8 79.5 22.3 83.5 22.3C87.5 22.3 90.8 24.8 90.8 30.5C88.5 27.6 85.8 26.8 82.8 27C80 27.2 77.5 28.3 75.5 30.5Z" fill="#9C6B3F"/>
             <g class="scene-eye">
-              <circle cx="80.6" cy="32.2" r="0.95" fill="#2A201B"/>
-              <circle cx="85.2" cy="32.2" r="0.95" fill="#2A201B"/>
+              <circle cx="80.5" cy="32" r="1.8" fill="#FFFFFF" stroke="#24313D" stroke-width="0.7"/>
+              <circle cx="80.7" cy="32.1" r="1" fill="#24313D"/>
+              <circle cx="85.5" cy="32" r="1.8" fill="#FFFFFF" stroke="#24313D" stroke-width="0.7"/>
+              <circle cx="85.7" cy="32.1" r="1" fill="#24313D"/>
             </g>
-            <path d="M81.2 35.2C82.2 36 83.8 36 84.8 35.2" stroke="#9B5640" stroke-width="1.1" stroke-linecap="round"/>
+            <circle cx="78.2" cy="34.5" r="1.1" fill="#FF8FA3" opacity="0.75"/>
+            <circle cx="87.8" cy="34.5" r="1.1" fill="#FF8FA3" opacity="0.75"/>
+            <path d="M81.2 35.4C82.2 36.4 83.8 36.4 84.8 35.4" stroke="#8F3D2E" stroke-width="1.2" stroke-linecap="round"/>
           </g>
-          <!-- Coruja fofa e mochila ao centro -->
+          <!-- Corujinha colorida e mochila -->
           <g class="scene-owl-head">
-            <ellipse cx="52" cy="38" rx="8.5" ry="9" fill="#9A7656"/>
-            <circle cx="49" cy="35" r="3" fill="#EFE4D2"/>
-            <circle cx="55" cy="35" r="3" fill="#EFE4D2"/>
+            <ellipse cx="52" cy="37.5" rx="8.6" ry="9" fill="#8A63C9" stroke="#24313D" stroke-width="0.9"/>
+            <circle cx="48.8" cy="34.5" r="3.2" fill="#FFF8E7"/>
+            <circle cx="55.2" cy="34.5" r="3.2" fill="#FFF8E7"/>
             <g class="scene-eye">
-              <circle cx="49" cy="35" r="1.1" fill="#2D221B"/>
-              <circle cx="55" cy="35" r="1.1" fill="#2D221B"/>
+              <circle cx="48.8" cy="34.5" r="1.35" fill="#24313D"/>
+              <circle cx="55.2" cy="34.5" r="1.35" fill="#24313D"/>
             </g>
-            <polygon points="51,37 53,37 52,39" fill="#D98B38"/>
+            <polygon points="50.8,36.8 53.2,36.8 52,39.2" fill="#F59E0B"/>
           </g>
-          <rect x="49" y="39" width="16" height="16" rx="5" fill="#5D9A89"/>
-          <rect x="52" y="45" width="10" height="7" rx="2" fill="#467C6D"/>
+          <rect x="49" y="39" width="16" height="15" rx="5" fill="#2EB88B" stroke="#24313D" stroke-width="0.9"/>
+          <rect x="52" y="45" width="10" height="6.5" rx="2" fill="#FFD15C"/>
           <!-- Mesa e garrafa -->
-          <rect x="68" y="42" width="5.5" height="12" rx="2" fill="#5BA6A0"/>
-          <rect x="69.5" y="40" width="2.5" height="2" fill="#3B7A75"/>
-          <rect x="20" y="53" width="72" height="5" rx="2" fill="#C9925D"/>
-          <rect x="24" y="58" width="4" height="16" fill="#B57E4B"/>
-          <rect x="84" y="58" width="4" height="16" fill="#B57E4B"/>
-          <rect x="0" y="72" width="112" height="6" fill="#EFE4CE"/>
+          <rect x="68" y="41.5" width="5.8" height="12" rx="2" fill="#38BDF8" stroke="#24313D" stroke-width="0.8"/>
+          <rect x="69.5" y="39.5" width="2.8" height="2" fill="#0284C7"/>
+          <rect x="19" y="53" width="74" height="5" rx="2" fill="#D48C46" stroke="#8C5622" stroke-width="0.7"/>
+          <rect x="24" y="58" width="4" height="16" fill="#BA7738"/>
+          <rect x="84" y="58" width="4" height="16" fill="#BA7738"/>
+          <rect x="0" y="72" width="112" height="6" fill="#F5E5C0"/>
         </svg>`;
     } else {
       profileCardTitleEl.textContent = "Modo Jovem Adulto Ativo";
@@ -536,55 +558,59 @@
         "Foco calmo e organização direta para gerir tarefas, refeições e saídas com autonomia.";
       profileIllustrationEl.innerHTML = `
         <svg viewBox="0 0 112 78" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Fundo calmo -->
-          <rect width="112" height="78" fill="#F5F7FC"/>
-          <ellipse cx="56" cy="66" rx="44" ry="8" fill="#D2E4DF"/>
-          <!-- Ondas musicais animadas -->
+          <defs>
+            <linearGradient id="adult-room-rainbow" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#EEF3FF"/>
+              <stop offset="50%" stop-color="#EFFAF6"/>
+              <stop offset="100%" stop-color="#FDF2F4"/>
+            </linearGradient>
+          </defs>
+          <!-- Fundo arco-íris suave -->
+          <rect width="112" height="78" fill="url(#adult-room-rainbow)"/>
+          <ellipse cx="56" cy="66" rx="44" ry="8" fill="#CBE7DF"/>
+          <!-- Ondas musicais coloridas -->
           <g class="scene-wave">
-            <path d="M4 34C24 22 42 42 62 34C80 27 94 22 108 28" stroke="#9AC7BE" stroke-width="5" stroke-linecap="round"/>
-            <path d="M4 40C24 28 42 48 62 40C80 33 94 28 108 34" stroke="#6FA8A1" stroke-width="4.5" stroke-linecap="round"/>
-            <path d="M4 45.5C24 33.5 42 53.5 62 45.5C80 38.5 94 33.5 108 39.5" stroke="#D9956E" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M4 34C24 22 42 42 62 34C80 27 94 22 108 28" stroke="#7CC6FE" stroke-width="5" stroke-linecap="round"/>
+            <path d="M4 40C24 28 42 48 62 40C80 33 94 28 108 34" stroke="#5ED3B3" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M4 45.5C24 33.5 42 53.5 62 45.5C80 38.5 94 33.5 108 39.5" stroke="#FF9B7D" stroke-width="3.5" stroke-linecap="round"/>
           </g>
           <!-- Notas musicais a flutuar -->
           <g class="scene-note">
-            <circle cx="26" cy="24" r="2.2" fill="#243E78"/>
-            <path d="M28 24V16L33 15V22" stroke="#243E78" stroke-width="1.4" stroke-linecap="round"/>
-            <circle cx="31.2" cy="22.5" r="2" fill="#243E78"/>
+            <circle cx="25" cy="24" r="2.3" fill="#3B6FD8"/>
+            <path d="M27 24V16L32 15V22" stroke="#3B6FD8" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="30.2" cy="22.5" r="2.1" fill="#3B6FD8"/>
           </g>
           <g class="scene-note delay">
-            <circle cx="84" cy="20" r="2.1" fill="#C47852"/>
-            <path d="M86 20V13L90 14" stroke="#C47852" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="85" cy="20" r="2.2" fill="#F26B5B"/>
+            <path d="M87 20V13L91 14" stroke="#F26B5B" stroke-width="1.5" stroke-linecap="round"/>
           </g>
-          <!-- Plantas calmas -->
-          <rect x="14" y="54" width="10" height="10" rx="2" fill="#D4C7B8"/>
-          <path d="M16 54L14 42L18 49L20 40L22 50L25 43L22 54Z" fill="#5D8C72"/>
-          <circle cx="92" cy="60" r="5" fill="#7CA39C"/>
-          <circle cx="94" cy="48" r="6" fill="#5C8A76" opacity="0.85"/>
-          <circle cx="86" cy="51" r="4.5" fill="#6D9B84" opacity="0.9"/>
-          <!-- Jovem adulta serena com auscultadores -->
+          <!-- Plantas -->
+          <rect x="14" y="54" width="10" height="10" rx="2" fill="#E6A57E"/>
+          <path d="M16 54L14 42L18 49L20 40L22 50L25 43L22 54Z" fill="#34A876"/>
+          <circle cx="92" cy="60" r="5" fill="#46B88D"/>
+          <circle cx="94" cy="48" r="6" fill="#2E9E76" opacity="0.9"/>
+          <circle cx="86" cy="51" r="4.5" fill="#5CCB9F" opacity="0.95"/>
+          <!-- Jovem adulta colorida com auscultadores -->
           <g class="scene-breathe">
-            <!-- Pernas cruzadas -->
-            <ellipse cx="47" cy="62" rx="11" ry="4.5" fill="#2B3847"/>
-            <ellipse cx="65" cy="62" rx="11" ry="4.5" fill="#2B3847"/>
-            <!-- Hoodie verde-salva -->
-            <path d="M44 58C44 45 48 40 56 40C64 40 68 45 68 58H44Z" fill="#82A898"/>
-            <!-- Cabeça e cabelo -->
+            <ellipse cx="47" cy="62" rx="11" ry="4.5" fill="#2B3D5B"/>
+            <ellipse cx="65" cy="62" rx="11" ry="4.5" fill="#2B3D5B"/>
+            <path d="M44 58C44 45 48 40 56 40C64 40 68 45 68 58H44Z" fill="#3B6FD8" stroke="#1E2D3D" stroke-width="0.9"/>
+            <path d="M51 41L56 46L61 41" stroke="#6CE5C5" stroke-width="1.6" stroke-linecap="round"/>
             <circle cx="62" cy="22" r="5" fill="#5A453B"/>
-            <circle cx="56" cy="28" r="8.5" fill="#F6C9AA"/>
-            <path d="M47.5 27C48 21 52 18.5 56.5 18.5C61 18.5 64.5 21.5 64.5 27C62 24 59.5 23 56 23.2C52.5 23.4 49.5 24.8 47.5 27Z" fill="#5A453B"/>
-            <!-- Auscultadores -->
-            <path d="M47 28C47 21.5 51 17.5 56 17.5C61 17.5 65 21.5 65 28" stroke="#243E78" stroke-width="2.4" stroke-linecap="round"/>
-            <rect x="45.2" y="25.5" width="3.2" height="6.5" rx="1.6" fill="#E8DFD5" stroke="#243E78" stroke-width="1"/>
-            <rect x="63.6" y="25.5" width="3.2" height="6.5" rx="1.6" fill="#E8DFD5" stroke="#243E78" stroke-width="1"/>
-            <!-- Olhos e sorriso calmo -->
+            <circle cx="56" cy="28" r="8.6" fill="#FFD1AE" stroke="#1E2D3D" stroke-width="0.8"/>
+            <path d="M47.4 27C48 21 52 18.5 56.5 18.5C61 18.5 64.5 21.5 64.5 27C62 24 59.5 23 56 23.2C52.5 23.4 49.5 24.8 47.4 27Z" fill="#5A453B"/>
+            <path d="M47 28C47 21.5 51 17.5 56 17.5C61 17.5 65 21.5 65 28" stroke="#FF6B6B" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="45.2" y="25.5" width="3.2" height="6.5" rx="1.6" fill="#FF6B6B" stroke="#1E2D3D" stroke-width="0.9"/>
+            <rect x="63.6" y="25.5" width="3.2" height="6.5" rx="1.6" fill="#FF6B6B" stroke="#1E2D3D" stroke-width="0.9"/>
             <g class="scene-eye">
-              <circle cx="53.2" cy="28.6" r="0.95" fill="#2A201B"/>
-              <circle cx="58.8" cy="28.6" r="0.95" fill="#2A201B"/>
+              <circle cx="53.1" cy="28.6" r="1.7" fill="#FFFFFF" stroke="#1E2D3D" stroke-width="0.6"/>
+              <circle cx="53.2" cy="28.7" r="0.95" fill="#1E2D3D"/>
+              <circle cx="58.9" cy="28.6" r="1.7" fill="#FFFFFF" stroke="#1E2D3D" stroke-width="0.6"/>
+              <circle cx="59" cy="28.7" r="0.95" fill="#1E2D3D"/>
             </g>
             <path d="M54.2 32.2C55.2 33 56.8 33 57.8 32.2" stroke="#9B5640" stroke-width="1.15" stroke-linecap="round"/>
           </g>
-          <!-- Caneca -->
-          <rect x="29" y="59" width="6.5" height="6" rx="1.5" fill="#C47451"/>
+          <rect x="29" y="59" width="6.5" height="6" rx="1.5" fill="#FF7B54"/>
         </svg>`;
     }
   }
